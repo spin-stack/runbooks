@@ -27,7 +27,7 @@ How the network decides, so the diagnosis makes sense:
 
 - A workspace runs under its **network policies** (tags). A workspace with any tag reaches only
   what its tags allow, as a union. A create that names none runs under the installation's
-  `default_network_tags`, or else `offline`, which allows nothing.
+  `default_network_policies`, or else `offline`, which allows nothing.
 - The runner enforces the policy: a name a policy does not allow is answered `REFUSED`, and an
   address it does not allow is dropped.
 - A **brokered** name is reached only through the runner's egress proxy, which may add a team's
@@ -83,7 +83,7 @@ An administrator also checks:
   ```
 
 - **It runs under `offline`** because it was created with no policy and the installation has no
-  `default_network_tags`: set its policies with `spin workspace policies set`, and set the default
+  `default_network_policies`: set its policies with `spin workspace policies set`, and set the default
   on Admin → Network.
 - **A brokered request fails**: the team's secret is missing or not allowed for that hostname
   (`spin team secret list <team>`; `spin team secret set` names the hostnames it may be sent to).
