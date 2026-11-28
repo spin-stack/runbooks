@@ -76,8 +76,10 @@ runbook. Where spin has no way yet, write `TODO` and link the issue that will ad
 ## Check
 
 ```
-go tool task check
+task check
 ```
+
+`task` is go-tools' task command: `go install github.com/spin-stack/go-tools/cmd/task@latest` once.
 
 Fails on a field missing, an id that is not its file's name or is used twice, a section missing
 or out of order, raw HTML, a link to a runbook that does not exist, an AWS account id, a private
