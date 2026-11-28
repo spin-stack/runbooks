@@ -8,7 +8,7 @@ applies_to:
   dashboards: [fleet]
 severity: info
 owner: operator
-last_reviewed: 2026-11-22
+last_reviewed: 2026-11-28
 ---
 
 ## Symptoms
@@ -23,7 +23,7 @@ one of:
 > Workspace `<workspace>` ran out of memory and its runner stopped it
 
 with what it held, its own memory and how far it may be lent, and the command
-`spin workspace grant <workspace> --memory <MB>`. `spin workspace history <workspace>` has the
+`spin workspace resize <workspace> --memory 8GB`. `spin workspace history <workspace>` has the
 event, `OUT_OF_MEMORY`, with the processes the guest's kernel killed. One is recorded for each of
 the three causes at most every ten minutes, however often it runs out in between.
 
@@ -56,7 +56,7 @@ Nothing is resized on its own: the event is the owner's to act on.
 
 ## Verify
 
-After a grant, `spin workspace get <workspace>` shows the memory it holds, and no new
+After a resize, `spin workspace get <workspace>` shows the memory it holds, and no new
 `OUT_OF_MEMORY` appears in its history under the same work.
 
 ## Escalate

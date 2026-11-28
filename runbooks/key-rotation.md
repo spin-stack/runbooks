@@ -8,7 +8,7 @@ applies_to:
   dashboards: []
 severity: info
 owner: security
-last_reviewed: 2026-11-12
+last_reviewed: 2026-11-28
 ---
 
 ## Symptoms
@@ -71,7 +71,7 @@ on [Admin → Users](/admin/users). Keys a key delegated go with it.
 the same page ([admin-lockout](admin-lockout.md) if no administrator can log in).
 
 **SSH keys**: the owner runs `spin ssh-key delete <key-id>`; a guest is taken out with
-`spin workspace guests remove <workspace> <email>`.
+`spin workspace unshare <workspace> <email>`.
 
 **The proxy's token** (an installation whose proxy is not on AWS), on the control plane's
 machine:
