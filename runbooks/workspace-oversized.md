@@ -8,7 +8,7 @@ applies_to:
   dashboards: []
 severity: info
 owner: operator
-last_reviewed: 2026-11-22
+last_reviewed: 2026-11-28
 ---
 
 ## Symptoms
@@ -43,14 +43,14 @@ the runners' bill (Admin → Costs) is what it holds.
 ## Fix
 
 - **One holding a grant above its size's floor**: its owner gives it back with
-  `spin workspace release <workspace>`, the command the notice gives.
+  `spin workspace resize <workspace> --to-size`, the command the notice gives.
 - **One at its size's floor**: a workspace of the smaller size, made from a snapshot of this one
-  (`spin workspace create --size <size> --from-snapshot <snapshot>`), keeps its disk.
+  (`spin workspace create --size <size> --from <snapshot>`), keeps its disk.
 - **An owner who does not want these**: they turn it off on Settings → Notifications.
 
 ## Verify
 
-After a release, `spin workspace get <workspace>` shows the memory it holds; after a move to a
+After giving it back, `spin workspace get <workspace>` shows the memory it holds; after a move to a
 smaller size, no `OVERSIZED` appears in the new workspace's history the next week.
 
 ## Escalate

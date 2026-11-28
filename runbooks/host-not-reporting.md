@@ -8,7 +8,7 @@ applies_to:
   dashboards: [fleet]
 severity: critical
 owner: operator
-last_reviewed: 2026-11-18
+last_reviewed: 2026-11-28
 ---
 
 ## Symptoms
@@ -38,8 +38,8 @@ and its volumes' ages are what it last said.
    spin admin health
    ```
 
-   A host that is not connected shows `(not connected: <why>, <how long> ago)`; the reason is
-   why its stream ended. The same on [Admin → Runners](/admin/runners), with the host's own page.
+   A host that is not connected reads `not connected (<why>, <how long> ago)` under CONDITION; the
+   reason is why its stream ended. The same on [Admin → Runners](/admin/runners), with the host's own page.
 2. *Per host: heartbeat age* and *Hosts: in the database, and connected* on
    [Admin → Metrics](/admin/metrics?dashboard=fleet).
 3. Read what it logged before it went quiet:

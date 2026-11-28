@@ -8,7 +8,7 @@ applies_to:
   dashboards: [fleet]
 severity: info
 owner: operator
-last_reviewed: 2026-11-09
+last_reviewed: 2026-11-28
 ---
 
 ## Symptoms
@@ -76,14 +76,15 @@ An administrator also checks:
 
 - **The destination is not in any of its policies**: add a rule to the right policy on
   [Admin → Network](/admin/network), or to a team's (`spin team policy set <team> <name> --rule ...`),
-  then the owner moves the workspace onto it while it runs (the tags given are the whole set):
+  then the owner moves the workspace onto it while it runs (the policies given are the whole set):
 
   ```
-  spin workspace retag <workspace> --network-tag <policy> --network-tag <other-policy>
+  spin workspace policies set <workspace> <policy> <other-policy>
   ```
 
-- **It runs under `offline`** because it was created with no tag and the installation has no
-  `default_network_tags`: retag it, and set the default on Admin → Network.
+- **It runs under `offline`** because it was created with no policy and the installation has no
+  `default_network_tags`: set its policies with `spin workspace policies set`, and set the default
+  on Admin → Network.
 - **A brokered request fails**: the team's secret is missing or not allowed for that hostname
   (`spin team secret list <team>`; `spin team secret set` names the hostnames it may be sent to).
 - **It was held after a denial**: follow [quarantine-workspace](quarantine-workspace.md).
