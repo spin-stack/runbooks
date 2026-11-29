@@ -88,10 +88,16 @@ Treat the host as taken until proven otherwise.
   spin admin runner remove --taken <runner-id>
   ```
 
-  It prints `Runner revoked; <n> disks marked for re-keying (spin admin volume rekeys)`. It is
-  refused while a workspace's only disk is on the runner; add `--leave-workspaces` to remove it
-  anyway, and each such workspace runs again only once recovered onto another runner. In the
-  dashboard: the runner's menu, *Remove as compromised*. The marked disks are listed by
+  It prints:
+
+  ```
+  Runner <runner-id> revoked: <n> disks marked for re-keying, which 'spin admin volume rekeys' lists
+  Runner <runner-id> removed
+  ```
+
+  It is refused while a workspace's only disk is on the runner; add `--leave-workspaces` to
+  remove it anyway, and each such workspace runs again only once recovered onto another runner.
+  In the dashboard: the runner's menu, *Remove as compromised*. The marked disks are listed by
   `spin admin volume rekeys`.
 
 ## Verify
