@@ -23,8 +23,7 @@ Some jobs have their own runbook: `supply-vulnerabilities`
 ([supply-vulnerabilities](supply-vulnerabilities.md)), `identity-audit`
 ([identity-audit-failing](identity-audit-failing.md)), `silent-supervisors`
 ([workspace-unresponsive](workspace-unresponsive.md)), `forget-gone-hosts`
-([lost-runner](lost-runner.md)), `workspace-rekeys` ([key-rotation](key-rotation.md)),
-`vscode-servers` and `agent-clis` ([third-party-terms](third-party-terms.md)). The rest are below.
+([lost-runner](lost-runner.md)), `vscode-servers` and `agent-clis` ([third-party-terms](third-party-terms.md)). The rest are below.
 
 ## Impact
 

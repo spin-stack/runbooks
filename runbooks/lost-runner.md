@@ -60,8 +60,8 @@ gone: [host-not-reporting](host-not-reporting.md).
    spin admin runner remove <runner-id>
    ```
 
-3. **A runner registered with a token**: revoke it. That machine can never connect again, and
-   the disks it held are marked to be re-keyed ([key-rotation](key-rotation.md)):
+3. **A runner registered with a token**: revoke it. That machine can never connect again
+   ([key-rotation](key-rotation.md)):
 
    ```
    spin admin runner revoke <runner-id>

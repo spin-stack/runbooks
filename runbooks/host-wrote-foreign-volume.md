@@ -47,8 +47,7 @@ Treat the host as taken until proven otherwise.
 ## Fix
 
 1. Take the host out for good.
-   - Registered with a token: revoke it. Its credentials are deleted, its stream cut, and every
-     team's disk whose key it was given is marked to be re-keyed:
+   - Registered with a token: revoke it. Its credentials are deleted and its stream cut:
 
      ```
      spin admin runner revoke <runner-id>
@@ -57,53 +56,30 @@ Treat the host as taken until proven otherwise.
      If it still holds workspaces' disks the revoke is refused and names them. Move them first,
      or pass `--leave-workspaces`; their owners then recover them
      ([workspace-rehomed](workspace-rehomed.md)).
-   - A machine of an autoscaling group: revoke is refused. Give it back to its group, which
+   - A machine of an autoscaling group: revoke is refused. Remove it as taken: its credentials
+     are revoked and it is cut off first, and then its machine is given back to its group, which
      terminates it:
 
      ```
-     spin admin runner remove <runner-id>
+     spin admin runner remove --taken <runner-id>
      ```
 
-     This does not mark its disks for re-keying; re-key them by hand (step 3).
+     It prints:
+
+     ```
+     Runner <runner-id> revoked
+     Runner <runner-id> removed
+     ```
+
+     It is refused while a workspace's only disk is on the runner; add `--leave-workspaces` to
+     remove it anyway, and each such workspace runs again only once recovered onto another
+     runner. In the dashboard: the runner's menu, *Remove as compromised*.
 2. Make sure the machine is terminated in the cloud, and do not reuse its disk.
-3. Re-key what it held. The `workspace-rekeys` job copies each marked disk under a new key once
-   its workspace is stopped or quarantined. See what is marked and how far along:
-
-   ```
-   spin admin volume rekeys
-   ```
-
-   Re-key a disk that is not marked (its workspace stopped or quarantined first):
-
-   ```
-   spin admin volume rekey <workspace-id>
-   ```
-
-   A re-key deletes the old disk and every snapshot of it. More in [key-rotation](key-rotation.md).
-- **The host is a runner of an autoscaling group**: remove it as taken. Its credentials are
-  revoked and it is cut off first, every team disk whose key it was given is marked for
-  re-keying, and then its machine is given back to its group:
-
-  ```
-  spin admin runner remove --taken <runner-id>
-  ```
-
-  It prints:
-
-  ```
-  Runner <runner-id> revoked: <n> disks marked for re-keying, which 'spin admin volume rekeys' lists
-  Runner <runner-id> removed
-  ```
-
-  It is refused while a workspace's only disk is on the runner; add `--leave-workspaces` to
-  remove it anyway, and each such workspace runs again only once recovered onto another runner.
-  In the dashboard: the runner's menu, *Remove as compromised*. The marked disks are listed by
-  `spin admin volume rekeys`.
 
 ## Verify
 
 `spin admin runner list` shows the host revoked or gone. No new `unadmitted_heads_total` in 15
-minutes, and the alert resolves. `spin admin volume rekeys` ends with nothing left marked.
+minutes, and the alert resolves.
 
 ## Escalate
 

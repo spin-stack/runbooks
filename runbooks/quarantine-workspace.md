@@ -52,8 +52,6 @@ who and the reason.
   spin workspace quarantine <id> --reason "<why>"
   ```
 
-- **If its disk key may be taken** (the runner it ran on is suspect), re-key the disk while it is
-  held: see [key-rotation](key-rotation.md).
 - **Release it** once the denials are understood (an agent tool that needed something the
   policy refuses, not an escape):
 

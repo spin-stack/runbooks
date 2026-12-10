@@ -26,8 +26,7 @@ A root shell is for a while, with a reason, and costs the runner:
 - Every session is recorded by the control plane and kept in the installation's logs bucket,
   under Object Lock.
 - Once the shell ends (its minutes are up, or it is closed) the runner is **retired**: revoked,
-  every disk it held the key of marked to be re-keyed, and its machine given back to its group,
-  which terminates it and is asked for one less; the autoscaler starts another when the fleet
+  and its machine given back to its group, which terminates it and is asked for one less; the autoscaler starts another when the fleet
   needs the room. A runner someone had root on runs no workspace again.
 
 A shell is for seeing why. To replace a runner without looking at it, no shell is needed:
@@ -94,8 +93,7 @@ Settings, the CLI or the configuration file; only the admin API takes them ([spi
 
 `spin admin shell list` shows the shell `ended`, with RETIRED `true`. The runner is gone from
 [Admin → Runners](/admin/runners) or revoked, and its group no longer lists its machine.
-`spin admin volume rekeys` lists the disks it held while they are re-keyed
-([key-rotation](key-rotation.md)). [Admin → Audit](/admin/audit) has `host_shell_requested`,
+[Admin → Audit](/admin/audit) has `host_shell_requested`,
 `host_shell_approved`, `host_shell_session_opened` and `host_shell_session_ended`.
 
 ## Escalate

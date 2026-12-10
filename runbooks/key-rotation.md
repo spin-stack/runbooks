@@ -3,7 +3,7 @@ id: key-rotation
 title: Rotate or revoke an installation's keys and credentials
 applies_to:
   alerts: []
-  jobs: [workspace-rekeys]
+  jobs: []
   events: []
   dashboards: []
 severity: info
@@ -14,14 +14,13 @@ last_reviewed: 2026-11-28
 ## Symptoms
 
 A key or credential is suspected taken (a leaked token, a runner believed compromised, a person
-who left), or is due for rotation. Also read this when the **workspace-rekeys** job fails on
-[Admin → Jobs](/admin/jobs).
+who left), or is due for rotation.
 
 ## Impact
 
 A taken credential acts as whoever it belongs to until it is revoked. A runner's keys open the
-disks it held until those disks are re-keyed. While **workspace-rekeys** fails, the revoked
-runner's keys still open those disks, and their workspaces wait to start.
+disks it held for as long as those disks live: a disk's key never turns, and reading what it opens
+takes the bucket, which only another runner or the control plane reaches.
 
 ## Diagnose
 
@@ -31,12 +30,11 @@ Find what the credential reaches, then pick its section under Fix:
 - `spin admin runner list`, `spin admin token list --include-used`: runners and registration
   tokens.
 - `spin api-key list` (your own); [Admin → Users](/admin/users) lists each person's API keys.
-- `spin admin volume rekeys`: the disks being re-keyed, and those a revoked runner marked.
 
 ## Fix
 
-**A runner believed taken** (registered with a token): revoke it. Its credentials are deleted,
-its stream is cut, and every disk it held the key of is marked to be re-keyed:
+**A runner believed taken** (registered with a token): revoke it. Its credentials are deleted
+and its stream is cut:
 
 ```
 spin admin runner revoke <runner-id>
@@ -44,21 +42,8 @@ spin admin runner revoke <runner-id>
 
 It refuses while workspaces' disks are on it; `--leave-workspaces` revokes anyway, and each of
 those runs again only once its owner recovers it ([workspace-held](workspace-held.md)). An
-autoscaling group's machine is given back instead ([lost-runner](lost-runner.md)); that does not
-mark its disks for re-keying. A runner someone had a root shell on is revoked this way on its own
-([host-shell](host-shell.md)).
-
-**A workspace's disk key** (re-keyed: copied under a new key, and the old disk and every snapshot
-of it destroyed). The **workspace-rekeys** job does this for the disks a revoke marked, once each
-workspace is stopped or quarantined. Watch it with `spin admin volume rekeys`. By hand, for a
-stopped or quarantined workspace:
-
-```
-spin admin volume rekey <workspace-id>
-```
-
-It takes the workspace's id, not its name, and works for anybody's workspace. The id is in
-`spin admin volume rekeys -o json` (`workspaceId`) for a marked disk, or on the workspace's page.
+autoscaling group's machine is given back instead ([lost-runner](lost-runner.md)). A runner
+someone had a root shell on is revoked this way on its own ([host-shell](host-shell.md)).
 
 **Runner registration tokens**: `spin admin token revoke <token-id>`. A pool's token is
 re-minted on the control plane's machine with `sudo spin-controlplane registration-token ...`.
@@ -146,15 +131,13 @@ installation that keeps its identity key itself, in its database, refuses the ro
 
 ## Verify
 
-[Admin → Audit](/admin/audit) shows each revoke. `spin admin volume rekeys` empties as the job
-finishes; the job's last run on Admin → Jobs succeeded. `spin admin token list` and
+[Admin → Audit](/admin/audit) shows each revoke. `spin admin token list` and
 `spin api-key list` no longer show what was revoked. After an encryption key rotation,
 `sudo spin-controlplane crypto status` marks the new version `<- current` and says every record
 is under it, and `sudo spin-controlplane crypto verify` passes after the old version is retired.
 
 ## Escalate
 
-A leaked installation key, a runner that reconnects after a revoke, or **workspace-rekeys**
-failing again and again are security problems: report them privately through
-https://github.com/spin-stack/spin/security/policy with the audit entries, the job's error from
-`spin admin jobs list`, and `spin admin versions`.
+A leaked installation key, or a runner that reconnects after a revoke, is a security problem:
+report it privately through https://github.com/spin-stack/spin/security/policy with the audit
+entries and `spin admin versions`.
