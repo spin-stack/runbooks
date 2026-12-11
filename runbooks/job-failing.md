@@ -3,7 +3,7 @@ id: job-failing
 title: A control plane job keeps failing, or has not succeeded in two days
 applies_to:
   alerts: [job-runs-failing, job-not-succeeding]
-  jobs: [sessions, expired-data, workspace-trash, workspace-grants, prebuilds, forge-revocations, forwards, stale-workspaces, notifications, shares, usage, collect-releases, storage-gc, bill]
+  jobs: [sessions, expired-data, workspace-trash, workspace-grants, prebuilds, forge-revocations, forwards, stale-workspaces, notifications, credential-checks, shares, usage, collect-releases, storage-gc, bill]
   events: []
   dashboards: [fleet]
 severity: warning
@@ -77,6 +77,11 @@ below says what. Nothing breaks at once, but it piles up.
 - **`notifications`**: sends each person what happened to their workspaces, through the channels
   the installation has. While it fails nobody is told; what is due waits for the next run. Check
   the email settings on [Admin → Integrations](/admin/integrations).
+- **`credential-checks`**: asks each model provider again, a few credentials an hour, whether it
+  takes the teams' model keys and the people's subscriptions, once the agent CLIs' terms are
+  accepted. While it fails, a key revoked since it was kept is found by the first agent refused.
+  Check the database and the encryption key; a provider that does not answer is a warning, not a
+  failure.
 - **`shares`**: forgets a snapshot's share outside its team once nothing may clone from it, which
   destroys the share's key. While it fails, keys of ended shares are kept. Check the object store
   and the key service.
