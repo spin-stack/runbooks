@@ -1,6 +1,6 @@
 module github.com/spin-stack/runbooks
 
-go 1.27.3
+go 1.27.5
 
 require (
 	github.com/yuin/goldmark v1.8.6
