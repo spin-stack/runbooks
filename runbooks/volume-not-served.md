@@ -8,7 +8,7 @@ applies_to:
   dashboards: [fleet, storage]
 severity: critical
 owner: operator
-last_reviewed: 2026-11-18
+last_reviewed: 2026-12-12
 ---
 
 ## Symptoms
@@ -45,7 +45,7 @@ it writes from now on is lost with its host. Each failed restore reads the objec
 
    | `refusal` | What it means |
    |---|---|
-   | `image_missing` | The volume's layers are not where the host must find them: a stray delete, a lifecycle expiry in the bucket. |
+   | `image_missing` | The volume's layers are not where the host must find them: a stray delete, a lifecycle expiry in the bucket. Or an earlier release signed the image the disk was made from, and this one does not take its signature: the line says `not signed by a writer of its volume`. |
    | `durability_lost` | QEMU flagged the disk image corrupt. The last commit is the newest point that can be restored. |
    | `no_read_view` | The chain cannot be opened end to end: an unreadable ancestry, or a store that would not answer. |
    | `no_key` | The volume is encrypted and the host holds no key, or the wrong one. |
@@ -65,7 +65,14 @@ it writes from now on is lost with its host. Each failed restore reads the objec
   [host-not-reporting](host-not-reporting.md).
 - **`publish_fenced`**: two hosts wrote one volume. Follow
   [host-wrote-foreign-volume](host-wrote-foreign-volume.md) before anything else.
-- **`history_unanchored`, `image_missing`**: the bucket was changed from outside Spinbox. Find
+- **`image_missing` with `not signed by a writer of its volume`**, after an upgrade: the disk was
+  made from an image an earlier release published, and nobody needs to have changed the bucket. The control plane
+  publishes its own images again: [Admin → Extensions](/admin/extensions) shows them as published.
+  Publish an image of your own again with
+  `controlplane storage publish-image <qcow2> <ref> --name "<name>"`. Then
+  the owner makes the workspace again: the old one cannot be repaired, and its disk is not
+  readable on this release. If there was no upgrade, treat it as the next case.
+- **`history_unanchored`, any other `image_missing`**: the bucket was changed from outside Spinbox. Find
   who in the cloud's audit log of the bucket; Object Lock kept the version the database anchors.
   Do not delete anything in the bucket by hand. Escalate.
 - **`no_key`**: the host's key does not open the volume. Check the host's access to the key
@@ -103,7 +110,8 @@ workspace starts. The restore alert resolves once 30 minutes pass without failed
 
 ## Escalate
 
-`history_unanchored` and `image_missing` are always escalated: open an issue at
+`history_unanchored` is always escalated, and so is `image_missing` unless an upgrade explains it as
+above: open an issue at
 https://github.com/spin-stack/spin/issues with the refusal, the runner's log line and
 `spin version`. If you think someone changed the bucket on purpose, report it privately instead:
 https://github.com/spin-stack/spin/security/advisories/new.
