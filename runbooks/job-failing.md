@@ -3,7 +3,7 @@ id: job-failing
 title: A control plane job keeps failing, or has not succeeded in two days
 applies_to:
   alerts: [job-runs-failing, job-not-succeeding]
-  jobs: [sessions, expired-data, workspace-trash, workspace-grants, prebuilds, forge-revocations, forwards, stale-workspaces, notifications, credential-checks, shares, usage, collect-releases, storage-gc, bill]
+  jobs: [sessions, expired-data, workspace-trash, workspace-grants, prebuilds, forge-revocations, forwards, stale-workspaces, workspace-resumes, notifications, credential-checks, usage, collect-releases, storage-gc, bill]
   events: []
   dashboards: [fleet]
 severity: warning
@@ -74,6 +74,11 @@ below says what. Nothing breaks at once, but it piles up.
   a disabled account. Check the runners; this one matters for security too.
 - **`stale-workspaces`**: fails workspaces stuck creating, starting or stopping past the deadline.
   While it fails, such a workspace stays stuck and its owner cannot leave it. Check the database.
+- **`workspace-resumes`**: finishes a resume whose control plane stopped before its runner
+  answered: it retires the old disk and lets go of the suspension once the resume came up, or puts
+  the workspace back, stopped, on its old disk and suspension when it did not. While it fails, such
+  a workspace keeps its old disk and the snapshot it resumed, or stays failed on its clone with its
+  memory named by nothing a start reads. Check the database.
 - **`notifications`**: sends each person what happened to their workspaces, through the channels
   the installation has. While it fails nobody is told; what is due waits for the next run. Check
   the email settings on [Admin → Integrations](/admin/integrations).
@@ -82,9 +87,6 @@ below says what. Nothing breaks at once, but it piles up.
   accepted. While it fails, a key revoked since it was kept is found by the first agent refused.
   Check the database and the encryption key; a provider that does not answer is a warning, not a
   failure.
-- **`shares`**: forgets a snapshot's share outside its team once nothing may clone from it, which
-  destroys the share's key. While it fails, keys of ended shares are kept. Check the object store
-  and the key service.
 - **`usage`**: records what each workspace held of its runner since the last sample, which the
   bill is shared out by. While it fails, that time is counted to nobody. Check the database.
 - **`collect-releases`**: removes extension releases nothing runs and that are not their
