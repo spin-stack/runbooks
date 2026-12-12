@@ -8,7 +8,7 @@ applies_to:
   dashboards: []
 severity: info
 owner: security
-last_reviewed: 2026-11-09
+last_reviewed: 2026-12-12
 ---
 
 ## Symptoms
@@ -53,9 +53,9 @@ way back is on the control plane's machine.
 
    ```
    SELECT id, email, disabled, identity_provider_id, last_login_at
-     FROM users WHERE is_instance_admin;
+     FROM users WHERE 'security_admin' = ANY(instance_roles);
    SELECT id, name, provider_type, enabled
-     FROM identity_providers WHERE team_id IS NULL;
+     FROM identity_providers;
    ```
 
 ## Fix
@@ -72,7 +72,7 @@ dashboard:
 - **Make an administrator of somebody who logs in through an enabled provider**:
 
   ```
-  UPDATE users SET is_instance_admin = true WHERE email = '<email>';
+  UPDATE users SET instance_roles = ARRAY['operator', 'security_admin', 'auditor'] WHERE email = '<email>';
   ```
 
 - **An administrator was disabled by mistake**:
