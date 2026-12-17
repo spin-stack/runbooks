@@ -60,6 +60,8 @@ hammering the API, and the limit is doing its job. Both want a look.
   plane is not seeing the caller's real address, and they share one budget. It takes
   `X-Forwarded-For` only from a trusted proxy (loopback always, and whatever
   [Admin → Security](/admin/security) lists as *Trusted proxies*); add what sits in front of it.
+  The proxy must overwrite or append `X-Forwarded-For`: its rightmost entry is the one read, and a
+  proxy that passes the caller's through lets the caller name itself. `X-Real-IP` is not read.
   People who are logged in are not affected: their budget is their own, whatever address they come from.
 - **Guessing or abuse from an unknown address**: leave the limit as it is; block the address at
   the network edge (security group, firewall). Treat a login brute force as a security event
