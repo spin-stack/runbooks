@@ -26,8 +26,11 @@ the network waits.
 How the network decides, so the diagnosis makes sense:
 
 - A workspace runs under its **network policies** (tags). A workspace with any tag reaches only
-  what its tags allow, as a union. A create that names none runs under the installation's
-  `default_network_policies`, or else `offline`, which allows nothing.
+  what its tags allow, as a union. One that names none follows its project, its team, the teams
+  above it and the installation's `default_network_policies`: the nearest that says any decides,
+  and where none does it is `offline`, which allows nothing.
+- A site **blocked** at any of those levels is closed whatever its policies allow, and nothing
+  below that level opens it. The refusal names the level.
 - The runner enforces the policy: a name a policy does not allow is answered `REFUSED`, and an
   address it does not allow is dropped.
 - A **brokered** name is reached only through the runner's egress proxy, which may add a team's
@@ -44,6 +47,7 @@ The owner runs these on their workspace:
    ```
    spin workspace get <workspace>
    spin workspace policies
+   spin workspace site list <workspace>
    ```
 
 2. What it has reached, with the runner's own counters, the names it asked for and the
@@ -82,8 +86,10 @@ An administrator also checks:
   spin workspace policies set <workspace> <policy> <other-policy>
   ```
 
-- **It runs under `offline`** because it was created with no policy and the installation has no
-  `default_network_policies`: set its policies with `spin workspace policies set`, and set the default
+- **A level blocks it**: only that level takes it back. `spin workspace site list <workspace>`
+  names it; then `spin project site unblock`, `spin team site clear` or `spin admin site clear`.
+- **It runs under `offline`** because neither it, its project, its team nor the installation names
+  a policy: set its policies with `spin workspace policies set`, and set the default
   on Admin → Network.
 - **A brokered request fails**: the team's secret is missing or not allowed for that hostname
   (`spin team secret list <team>`; `spin team secret set` names the hostnames it may be sent to).
