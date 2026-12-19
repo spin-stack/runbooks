@@ -28,8 +28,8 @@ that, when the **notifications** job next runs. A person asks why they got one, 
 
 ## Impact
 
-None on the installation. The agent waits for the person until they answer it in the Inbox, mark
-the task done or snooze it.
+None on the installation. The agent waits for the person until they answer it in its conversation on
+Agents, where Workspaces' Needs you opens it, or mark the task done.
 
 ## Diagnose
 
@@ -38,7 +38,7 @@ the task done or snooze it.
    has one switch for each kind.
 2. Was it no longer waiting when the mail was due? The job drops a mail instead of sending it
    when, by then, the request was answered or another wait of the task began, or the task was
-   marked done, snoozed or closed. A failed run's mail is dropped only for done or snooze. The
+   marked done or closed. A failed run's mail is dropped only for done. The
    job's last run on [Admin → Jobs](/admin/jobs) counts the ones it dropped as `dropped`.
 3. A run at its provider's usage limit, which T3 Code resumes by itself, is no failure and sends no
    mail.
