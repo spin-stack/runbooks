@@ -3,7 +3,7 @@ id: job-failing
 title: A control plane job keeps failing, or has not succeeded in two days
 applies_to:
   alerts: [job-runs-failing, job-not-succeeding]
-  jobs: [sessions, expired-data, workspace-trash, workspace-grants, prebuilds, forge-revocations, forwards, stale-workspaces, workspace-resumes, notifications, credential-checks, usage, collect-releases, storage-gc, bill]
+  jobs: [sessions, expired-data, workspace-trash, workspace-grants, prebuilds, forge-revocations, pull-request-trailers, forwards, stale-workspaces, workspace-resumes, notifications, credential-checks, usage, collect-releases, storage-gc, bill]
   events: []
   dashboards: [fleet]
 severity: warning
@@ -69,6 +69,10 @@ below says what. Nothing breaks at once, but it piles up.
   deleting an app. While it fails, a token given up still works at the forge. Check that the forge
   is reachable and the app's credentials on [Admin → Integrations](/admin/integrations). This one
   matters for security: escalate if it fails for more than a day.
+- **`pull-request-trailers`**: ends each pull request opened in a task with the Assisted-by line of
+  the model that helped, as the task's person. While it fails, a pull request does not say which
+  model helped, and one not reached within a day of being opened never will. Check that the forge is
+  reachable and the app on [Admin → Integrations](/admin/integrations).
 - **`forwards`**: asks again whether each open tunnel into a workspace is still allowed, and has its
   runner close those that are not. While it fails, a tunnel outlives a sign-out, a revoked key or
   a disabled account. Check the runners; this one matters for security too.
