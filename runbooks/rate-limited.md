@@ -56,13 +56,18 @@ hammering the API, and the limit is doing its job. Both want a look.
 - **A tool looping**: fix the tool. Its owner can see it in their own use; an API key it holds can
   be revoked by its owner (`spin api-key revoke <key-id>`). Every session and key of one person
   spends the same budget, so a tool that loops refuses that person's other work too.
-- **Refusals of callers who are not logged in all show one address** (the proxy's, or a load balancer's): the control
-  plane is not seeing the caller's real address, and they share one budget. It takes
-  `X-Forwarded-For` only from a trusted proxy (loopback always, and whatever
-  [Admin → Security](/admin/security) lists as *Trusted proxies*); add what sits in front of it.
-  The proxy must overwrite or append `X-Forwarded-For`: its rightmost entry is the one read, and a
-  proxy that passes the caller's through lets the caller name itself. `X-Real-IP` is not read.
-  People who are logged in are not affected: their budget is their own, whatever address they come from.
+- **Refusals of callers who are not logged in all show one address**: the control plane is not
+  seeing the caller's real address, and they share one budget. People who are logged in are not
+  affected: their budget is their own, whatever address they come from.
+  - *The proxy's*: the control plane takes `X-Forwarded-For` only from a trusted proxy (loopback
+    always, and whatever [Admin → Security](/admin/security) lists as *Trusted proxies*); add the
+    proxy. A proxy must overwrite or append `X-Forwarded-For`: its rightmost entry is the one read,
+    and a proxy that passes the caller's through lets the caller name itself. `X-Real-IP` is not
+    read.
+  - *A load balancer's, in front of the proxy*: the proxy names whoever connects to it, and that is
+    the balancer. *Trusted proxies* does not change it; the proxy's Caddyfile does, and says how
+    under *A load balancer in front of this proxy*. A proxy given `trusted_proxies` without
+    `trusted_proxies_strict` does not start: each caller would choose their own address.
 - **Guessing or abuse from an unknown address**: leave the limit as it is; block the address at
   the network edge (security group, firewall). Treat a login brute force as a security event
   ([auth-failures-looping](auth-failures-looping.md)).
