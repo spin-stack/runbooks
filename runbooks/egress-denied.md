@@ -36,7 +36,7 @@ How the network decides, so the diagnosis makes sense:
 - A **brokered** name is reached only through the runner's egress proxy, which may add a team's
   secret to the request.
 - Inside a sealed workspace, the **guard** refuses an agent's attempts past its bounds; the first
-  denial stops the workspace and holds it in quarantine.
+  refusal stops the workspace and holds it in quarantine.
 
 ## Diagnose
 
@@ -75,7 +75,7 @@ An administrator also checks:
 - *Containment and DNS* and *Egress proxy* on [Admin → Metrics](/admin/metrics?dashboard=fleet):
   egress drops, resolver outcomes, and requests the proxy refused.
 - A workspace in quarantine: its machine's guard, not a network policy, refused what is in
-  `spin workspace denials <id>` ([quarantine-workspace](quarantine-workspace.md)).
+  `spin workspace refusals <id>` ([quarantine-workspace](quarantine-workspace.md)).
 
 ## Fix
 
@@ -94,7 +94,7 @@ An administrator also checks:
   on Admin → Network.
 - **A brokered request fails**: the team's secret is missing or not allowed for that hostname
   (`spin team secret list <team>`; `spin team secret set` names the hostnames it may be sent to).
-- **It was held after a denial**: follow [quarantine-workspace](quarantine-workspace.md).
+- **Its guard had it held**: follow [quarantine-workspace](quarantine-workspace.md).
 - **It reaches far more than expected**: see [workspace-egress-high](workspace-egress-high.md).
 
 ## Verify
