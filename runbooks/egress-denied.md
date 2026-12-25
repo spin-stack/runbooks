@@ -74,7 +74,8 @@ An administrator also checks:
   is not enforced there. A team's own policies: `spin team policy list <team>`.
 - *Containment and DNS* and *Egress proxy* on [Admin → Metrics](/admin/metrics?dashboard=fleet):
   egress drops, resolver outcomes, and requests the proxy refused.
-- A workspace in quarantine: `spin workspace denials <id>` ([quarantine-workspace](quarantine-workspace.md)).
+- A workspace in quarantine: its machine's guard, not a network policy, refused what is in
+  `spin workspace denials <id>` ([quarantine-workspace](quarantine-workspace.md)).
 
 ## Fix
 
