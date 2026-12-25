@@ -4,21 +4,23 @@ title: Quarantine a workspace, read its denials, release it
 applies_to:
   alerts: []
   jobs: []
-  events: []
+  events: [QUARANTINED_BY_POLICY]
   dashboards: []
 severity: info
 owner: security
-last_reviewed: 2026-11-09
+last_reviewed: 2026-12-25
 ---
 
 ## Symptoms
 
 A workspace is held in quarantine, or should be:
 
-- **The control plane held it.** The workspace's guard refused something an agent in it tried
-  (a denial). The supervisor reports each denial, and the first one stops the workspace by force
-  and holds it. Its owner sees "this workspace is held in quarantine until an installation
-  administrator releases it" on every start, move or delete.
+- **The control plane held it.** Its machine's guard refused what it attempted (a denial). The
+  supervisor reports each denial, and the first one stops the workspace by force
+  and holds it. Its owner is told that it was stopped and is held, not what was refused, and every
+  security administrator is told whose it is, what was refused and how to release it. Its owner
+  sees "this workspace is held in quarantine until an installation administrator releases it" on
+  every start, move or delete. `spin admin health` counts it until somebody releases it.
 - **An administrator decides to hold it**: it is suspected of abuse or compromise, and its disk
   must be kept as it is.
 
@@ -44,8 +46,14 @@ lists it.
 spin workspace denials <id> --limit 100
 ```
 
-[Admin → Audit](/admin/audit) shows `workspace_quarantined` and `workspace_unquarantined`, with
-who and the reason.
+[Admin → Audit](/admin/audit) shows `workspace_quarantined_by_guard` for a hold the control plane
+made, by nobody, with each hook that refused and how many times, as the workspace's guest reported
+it. `workspace_quarantined` and `workspace_unquarantined` are an administrator's, with who and the
+reason. Every hold the control plane ever made:
+
+```
+spin admin audit --action workspace_quarantined_by_guard --since 0
+```
 
 ## Fix
 
