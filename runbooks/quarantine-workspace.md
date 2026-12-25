@@ -34,7 +34,11 @@ All of these are an administrator's and take the workspace's id (not its name): 
 workspace's page address (`/workspaces/<id>`), in the owner's `spin workspace list -o json`, and
 on its entries in [Admin → Audit](/admin/audit).
 
-What the guard refused, newest first: target, which user and process, and why:
+What the guard refused, newest first: the kernel hook it was refused at, the uid of the last process
+refused there and, where the guard counts them, how many times. It keeps neither the process nor a
+reason, and the time is when the report was stored, not when the attempt was made. The egress its
+network policies refused is not among them: `spin admin workspace egress <id> --reason "<why>"`
+lists it.
 
 ```
 spin workspace denials <id> --limit 100
@@ -53,7 +57,7 @@ who and the reason.
   ```
 
 - **Release it** once the denials are understood (an agent tool that needed something the
-  policy refuses, not an escape):
+  guard refuses, not an escape):
 
   ```
   spin workspace unquarantine <id>
