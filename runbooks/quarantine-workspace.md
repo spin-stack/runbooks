@@ -32,9 +32,20 @@ record of what it attempted stays.
 
 ## Diagnose
 
-All of these are an administrator's and take the workspace's id (not its name): it is on the
-workspace's page address (`/workspaces/<id>`), in the owner's `spin workspace list -o json`, and
-on its entries in [Admin → Audit](/admin/audit).
+Which workspaces their guard had held, those still held first: whose each is, what it attempted
+and how many times, its id, and the command that releases it. The same list is on
+[Admin → Network](/admin/network), under "Refused by kernel protection".
+
+```
+spin admin refusals list --held --by workspace
+```
+
+A count there is of whole boots of the workspace, and never of a period: `--since 24h` keeps what
+was reported in the last day, and still counts from the start of the boot.
+
+The commands below are an administrator's too, and take the workspace's id (not its name): that
+list has it, and it is on the workspace's page address (`/workspaces/<id>`) and on its entries in
+[Admin → Audit](/admin/audit).
 
 What the kernel protection of its machine refused, the last reported first: which part of it refused
 (the guard, or the seal), for what reason and what that is in words, how many times, whom, and
