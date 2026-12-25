@@ -1,10 +1,10 @@
 ---
 id: quarantine-workspace
-title: Quarantine a workspace, read its denials, release it
+title: Quarantine a workspace, read what it was refused, release it
 applies_to:
   alerts: []
   jobs: []
-  events: [QUARANTINED_BY_POLICY]
+  events: [QUARANTINED_BY_GUARD]
   dashboards: []
 severity: info
 owner: security
@@ -15,10 +15,10 @@ last_reviewed: 2026-12-25
 
 A workspace is held in quarantine, or should be:
 
-- **The control plane held it.** Its machine's guard refused what it attempted (a denial). The
-  supervisor reports each denial, and the first one stops the workspace by force
-  and holds it. Its owner is told that it was stopped and is held, not what was refused, and every
-  security administrator is told whose it is, what was refused and how to release it. Its owner
+- **The control plane held it.** Its machine's guard refused what it attempted. The supervisor
+  reports what was refused, and the first refusal of the guard's stops the workspace by force
+  and holds it. Its owner is told what it attempted and that it is held, and every security
+  administrator is told whose it is, what it attempted and how to release it. Its owner
   sees "this workspace is held in quarantine until an installation administrator releases it" on
   every start, move or delete. `spin admin health` counts it until somebody releases it.
 - **An administrator decides to hold it**: it is suspected of abuse or compromise, and its disk
@@ -36,19 +36,23 @@ All of these are an administrator's and take the workspace's id (not its name): 
 workspace's page address (`/workspaces/<id>`), in the owner's `spin workspace list -o json`, and
 on its entries in [Admin → Audit](/admin/audit).
 
-What the guard refused, newest first: the kernel hook it was refused at, the uid of the last process
-refused there and, where the guard counts them, how many times. It keeps neither the process nor a
-reason, and the time is when the report was stored, not when the attempt was made. The egress its
+What the kernel protection of its machine refused, the last reported first: which part of it refused
+(the guard, or the seal), for what reason and what that is in words, how many times, whom, and
+whether it held the workspace. Only a refusal of the guard's holds it. "last:" before a caller says
+that the times are everybody's and the caller is only the last one. The process is not kept, and the
+times are when the installation was told, not when the attempt was made.
+
+```
+spin workspace refusals <id>
+```
+
+Its owner reads the same with that command and on the workspace's page, without whom. The egress its
 network policies refused is not among them: `spin admin workspace egress <id> --reason "<why>"`
 lists it.
 
-```
-spin workspace denials <id> --limit 100
-```
-
 [Admin → Audit](/admin/audit) shows `workspace_quarantined_by_guard` for a hold the control plane
-made, by nobody, with each hook that refused and how many times, as the workspace's guest reported
-it. `workspace_quarantined` and `workspace_unquarantined` are an administrator's, with who and the
+made, by nobody, with each reason and how many times, as the workspace's guest reported it.
+`workspace_quarantined` and `workspace_unquarantined` are an administrator's, with who and the
 reason. Every hold the control plane ever made:
 
 ```
@@ -64,7 +68,7 @@ spin admin audit --action workspace_quarantined_by_guard --since 0
   spin workspace quarantine <id> --reason "<why>"
   ```
 
-- **Release it** once the denials are understood (an agent tool that needed something the
+- **Release it** once what was refused is understood (an agent tool that needed something the
   guard refuses, not an escape):
 
   ```
@@ -73,17 +77,17 @@ spin admin audit --action workspace_quarantined_by_guard --since 0
 
   It goes back to stopped, with its disk as it was. A quarantine whose stop ended failed is
   released as failed, and no longer held.
-- **The denials show an attempt to escape**: keep it held, and escalate as a security problem.
+- **What was refused is an attempt to escape**: keep it held, and escalate as a security problem.
 
 ## Verify
 
-`spin workspace denials <id>` still answers (the record stays). After a release the owner can
+`spin workspace refusals <id>` still answers (the record stays). After a release the owner can
 start the workspace; the audit has the `workspace_unquarantined` entry.
 
 ## Escalate
 
-Denials that show an attempt to get past the guard, or a workspace that keeps running after
+Refusals that show an attempt to get past the guard, or a workspace that keeps running after
 `quarantine`, are security problems: report them privately through
-https://github.com/spin-stack/spin/security/policy, with the workspace id, the denials, the
-audit entries and `spin admin versions`. Never paste denials into a public issue: they can name
+https://github.com/spin-stack/spin/security/policy, with the workspace id, the refusals, the
+audit entries and `spin admin versions`. Never paste refusals into a public issue: they can name
 what the agent was after.

@@ -64,10 +64,10 @@ signed for it keeps its agents until a round is made.
      is the installation's and not the workspace's. The job's own error says it:
      `spin admin jobs list`.
    - Anything else: it answered, and the answer is not what this installation signed. Read what its
-     machine's guard refused too, with the workspace's id:
+     machine's kernel protection refused too, with the workspace's id:
 
      ```
-     spin workspace denials <id>
+     spin workspace refusals <id>
      ```
 
 ## Fix
