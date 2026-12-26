@@ -8,7 +8,7 @@ applies_to:
   dashboards: [spin-db-performance]
 severity: info
 owner: operator
-last_reviewed: 2026-11-12
+last_reviewed: 2026-12-27
 ---
 
 ## Symptoms
@@ -23,13 +23,25 @@ How it works, so the logs make sense:
   `controlplane database exec`). Every WAL segment, and a base backup a day
   (`spin-postgres-backup.timer`), go sealed to the installation's archive bucket
   (`database.archive` in the installation's document). Seven base backups are kept: daily ones,
-  one before every handover and one after every restore.
+  one before every handover and one after every restore, once the restored database has let
+  people in.
 - **Handover, at a release.** The new machine asks, in the handover bucket
   (`database.handover`), for the database. The machine that holds it stops, takes a base backup,
   archives what it wrote and lets go; the new machine lays that backup and replays the archive.
-  The old machine's unit exits and stays down.
-- **Restore.** A machine with no database of its own, whose holder has not said it holds it for
-  a minute, restores the newest base backup and replays every WAL segment after it.
+  The old machine's unit exits and stays down, and its data stays on its disk.
+- **Opening.** The new machine's copy is the installation's from the moment its control plane is
+  about to let people in, which it records in the handover bucket under the next number, once and
+  for good. Until then nothing it does goes to the archive. If the update does not work, the new
+  machine gives the database back (`spin-database give-back`), and the old one starts again with
+  its own data within seconds. Once it has opened, nothing goes back by itself.
+- **Restore.** A machine with no database of its own restores the newest base backup and replays
+  every WAL segment after it once the holder is gone: it said that it let go, or it has said
+  nothing for the three minutes in which the new machine asked it.
+- **A handover bucket that does not answer.** The machine that holds the database goes on for as
+  long as the installation's name points at it, says so, and goes on archiving what it writes.
+  Where the name points at another machine, or cannot be looked up, or nobody was let in yet, it
+  stops the database after two and a half minutes, before another may take over, and starts it
+  again when the bucket answers, unless another opened it.
 - **Restore to a point.** An operator on the control plane's machine can restore the database
   to a time, a place in the WAL or a chosen base backup (`spin-database restore`, below). It
   replays to that point and starts a new history there: the writes after it are left out, and
@@ -64,11 +76,44 @@ since: pick the latest point before the bad write.
 
    The log lines say what it is doing:
    - `asked the machine that holds it to hand it over`, then `handed over`: a normal release.
-   - `did not take up the request; restoring what the archive has` or `stopped saying so before
-     it handed it over`: the old holder is gone; a restore follows.
+   - `the machine that held it stopped saying so and did not hand it over`: the old holder is gone,
+     and a restore follows. `last_said` is when it was last heard, and `archived_at` when the
+     archive got its last file: what the installation accepted after that may be missing.
+   - `another machine holds the database and does not hand it over`: the holder says that it is
+     there and does not answer, or could not archive what the line names. This machine takes
+     nothing from under it: look at that one.
+   - `another machine asked for it; keeping it, since the archive does not take what it wrote last`:
+     an update asked for the database, and this machine keeps it, since those writes are on its disk
+     alone. It did not stop. Make the archive take files
+     ([database-archive-behind](database-archive-behind.md)), wait until `spin admin health` shows it
+     healthy, then update again. If nothing makes it take them, see *The archive cannot be made to
+     take files* below.
+   - `the database is not handed over: what it wrote last could not be archived`: the same, found out
+     only once it had stopped. It starts again by itself.
    - `laid the archive's newest base backup`: replaying; this can take minutes.
-   - `handed over without WAL the other machine could not archive`: some writes are only on the
-     old machine's disk.
+   - `ready; it is the installation's once its control plane opens it`, then `opened; serving`:
+     the database is up, and then the control plane has let people in.
+   - `cannot start yet; trying again` or `waiting for the handover bucket`: a bucket or a key does
+     not answer. It goes on by itself when it does; `systemctl status` says what it waits for.
+   - `the handover bucket has not taken this machine's word that it holds it`: this machine is cut
+     off from the bucket. The line says whether it goes on, since the installation's name is its
+     own, or stopped its database because another may have taken over.
+   - `a machine asks for it in words this one cannot read; it is not answered`: a request in the
+     handover bucket is damaged, or sealed under a key this machine does not hold. It keeps no
+     other from being answered.
+   - `there is an opening in the handover bucket that this machine cannot read`: the line names the
+     object, `handover/<number>/opened`. It is sealed under a version of the key this machine does
+     not hold. See *An opening that cannot be read* below.
+   - `the installation's is another copy; stopping this one`: another machine opened the database,
+     or this one gave it back. Its unit stays down.
+   - `the machine it was taken from holds it again; stopping this copy`: the update went back before
+     this machine let anybody in. Its unit stays down.
+   - `handed over without WAL the other machine could not archive`: the old machine runs an earlier
+     release, and some writes are only on its disk.
+   - In the boot's log (`journalctl -u spin-boot`), `It is not known whether this machine let people
+     in`: an update did not work, and the handover bucket or this machine's document does not say
+     whether anybody was let in here. Nothing is handed back, so that no write is lost, and it asks
+     again until it is answered. The old machine takes the installation back after fifteen minutes.
    - `the archive holds WAL and no complete base backup`: the database refuses to start empty.
 3. What the archive holds, to choose a point to restore to (on the control plane's machine):
 
@@ -92,9 +137,30 @@ since: pick the latest point before the bad write.
 
 - **A handover is slow**: the new machine waits as long as the old one keeps saying it holds the
   database. Let it finish; do not stop the old machine mid-handover.
+- **The database waits for a bucket**: see that the machine reaches both buckets and that its role
+  may still read and write them. Nothing has to be started by hand afterwards.
 - **The old machine is gone**: nothing to do; the new machine restores from the archive on its
   own. Keep both buckets and the installation's encryption key: the archive is sealed under keys
   derived from it, and a machine without every version of the key cannot read it.
+- **An opening that cannot be read**. While this machine is the one that says it holds the database,
+  it goes on, but it does not start again and nobody is handed the database until the object is
+  dealt with. If an update that added a version of the key is running or ran, its machine opened the
+  database: that one is the installation's, and the object stays. If no machine of the installation
+  has that version, something else put it there: find out who can write to the handover bucket, then
+  delete the one object the line names, and nothing else in the bucket.
+- **The archive cannot be made to take files**, and the machine has to be replaced all the same (its
+  disk or its role is what is broken). This loses writes: everything accepted after the archive's
+  last file, whose time `sudo spin-database bases` prints below its list. On the machine that holds
+  the database, stop the watch first, which would start the others again within a minute:
+
+  ```
+  sudo systemctl stop spin-controlplane-watch.service
+  sudo systemctl stop spin-controlplane.service spin-postgres.service
+  ```
+
+  The database's journal says `stopped with WAL it could not archive` and names the files, which are
+  on this disk alone: keep the disk if those writes matter. The next machine takes the database at
+  once, from the archive. To go back instead, start the three units again.
 - **WAL left on the old machine** or **no complete base backup**: stop and escalate. Do not delete
   anything in the archive or handover buckets, and do not start a database by hand.
 
@@ -144,7 +210,7 @@ since: pick the latest point before the bad write.
 `spin admin health` shows the database and its archive ok and exits 0, the dashboard loads, and
 *Since the last archived WAL* on the database dashboard is under five minutes. After a restore to
 a point, what the bad write changed is back as it was, and `spin-database bases` lists a new base
-backup, on a timeline one higher, taken as the restore finished.
+backup, on a timeline one higher, taken once the restored database let people in.
 
 ## Escalate
 
