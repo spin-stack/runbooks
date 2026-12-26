@@ -8,7 +8,7 @@ applies_to:
   dashboards: [spin-db-performance]
 severity: critical
 owner: operator
-last_reviewed: 2026-11-09
+last_reviewed: 2026-12-27
 ---
 
 ## Symptoms
@@ -48,15 +48,25 @@ that restore. A release that replaces the machine needs it too.
    journalctl -u spin-postgres.service --since "1 hour ago"
    ```
 
-   The usual causes: the machine's role lost permission on the archive bucket or its key, the
-   bucket's endpoint is unreachable, or the disk under the WAL is full.
+   The usual causes:
+   - The machine's role lost permission on the archive bucket or its key, or the bucket's endpoint
+     is unreachable.
+   - The handover bucket (`database.handover`) does not answer: `the handover bucket has not taken
+     this machine's word that it holds it`. Files still go to the archive, but each waits two
+     seconds for that bucket first, so a database that writes a lot falls behind, and no base backup
+     is taken. A copy that has let nobody in yet sends nothing until the bucket answers.
+   - The disk under the WAL is full.
+
+   `this copy of the database is not the installation's` is no fault of the archive: another machine
+   opened the database, and this one stops within seconds.
 4. Check the daily base backup: `systemctl list-timers spin-postgres-backup.timer` and
    `journalctl -u spin-postgres-backup.service`.
 
 ## Fix
 
-- **Permission or key**: restore the control plane machine's access to the archive bucket and its
-  key (on AWS, the role's policy and the KMS key policy, both from the installation's Terraform).
+- **Permission or key**: restore the control plane machine's access to the bucket the journal names,
+  archive or handover, and its key (on AWS, the role's policy and the KMS key policy, both from the
+  installation's Terraform).
   PostgreSQL retries the waiting files on its own.
 - **Network**: restore the route to the bucket's endpoint.
 - **Disk full**: free space on the machine's data disk. PostgreSQL keeps every WAL file it has not
