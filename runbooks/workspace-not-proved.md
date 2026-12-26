@@ -8,7 +8,7 @@ applies_to:
   dashboards: []
 severity: critical
 owner: security
-last_reviewed: 2026-12-25
+last_reviewed: 2026-12-26
 ---
 
 ## Symptoms
@@ -25,6 +25,11 @@ it. When an answer that held no longer does:
   proved.
 - **Most Workspaces Do Not Prove Their Kernel** fires when that is more than half of those asked,
   for two rounds.
+
+The same part of `spin admin health` names a workspace, running or not, whose kernel protection keeps
+a log of 4 MB or more, and its owner reads the same on the workspace's page. No more than 8 MB of one
+can be read. That is no failed proof yet, and it is the only warning: past 8 MB no proof holds and the
+workspace no longer starts.
 
 Nobody is told of a workspace that did not answer while it was starting, or in the first round of
 a control plane that has just become the leader: its last verdict stays.
@@ -60,6 +65,8 @@ signed for it keeps its agents until a round is made.
    - *Its machine gave no proof when the installation asked for it*: nothing in it answered in time.
      Its supervisor may be stopped or its machine overloaded; see
      [workspace-unresponsive](workspace-unresponsive.md).
+   - *The log its kernel protection keeps is past the 8 MB that can be read, so it no longer starts from
+     its disk*: **do not restart it, drain its runner or move it**. See *Fix*.
    - *The installation could not check its proof, and asks it for another within minutes*: the fault
      is the installation's and not the workspace's. The job's own error says it:
      `spin admin jobs list`.
@@ -79,6 +86,28 @@ signed for it keeps its agents until a round is made.
   ```
   spin workspace restart <workspace>
   ```
+
+- **The log its kernel protection keeps is long, or past what can be read**: nothing shortens it, and a
+  clone and a snapshot at a size that boots shirudo keep it. Its owner moves out while it runs, one of
+  two ways:
+  - Create another workspace at the same size and copy what they need into it. It has the seal.
+  - Clone it at a size that does not boot shirudo, which keeps the whole disk. **The clone runs its
+    agents without the seal**: its root can take off the mark that tells its agents' traffic from its
+    person's, which is what holds them to what they may reach, and the installation asks for no proof of
+    its kernel. Use it to get the files out, or where that is acceptable for what its agents do.
+
+    *Kernel* in `spin workspace sizes` says which sizes do not boot shirudo. Those a new installation
+    has all do, so make one first:
+
+    ```
+    spin admin size create Plain --cpu 2 --memory 4GB --disk 40GB
+    spin workspace clone <workspace> --size Plain
+    ```
+
+  Past 8 MB any start from its disk fails: a restart, an update, a drain, a move, and the start after a
+  suspend without its memory. Once it has stopped, only a snapshot already taken of it opens its files,
+  as a new workspace at a size that does not boot shirudo, with the same loss. A workspace that adds
+  thousands of records in a day has something in it loading and unloading patches: ask its owner what.
 
 - ***Its kernel is configured by an image this installation did not sign for it***: a restart, a
   clone and a snapshot keep that image, and fail the same way. Its owner creates it again from its
