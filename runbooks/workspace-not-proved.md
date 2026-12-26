@@ -80,8 +80,10 @@ signed for it keeps its agents until a round is made.
 ## Fix
 
 - **A boot changes it**: its machine gave no proof, its kernel does not hold the egress seal, its
-  machine did not boot what its runner started it with, its proof is signed by another TPM, or its
-  runner did not report what it booted. Its owner restarts it, and what runs in it ends:
+  machine did not boot what its runner started it with, its kernel protection was not started by its
+  machine's own start, its proof is signed by another TPM, its runner did not report what it booted, or
+  its kernel loaded and unloaded more patches than its proof has room for. Its owner restarts it, and
+  what runs in it ends:
 
   ```
   spin workspace restart <workspace>
