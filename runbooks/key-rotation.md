@@ -66,10 +66,24 @@ sudo spin-controlplane proxy-token --name <proxy> --revoke
 sudo spin-controlplane proxy-token --name <proxy> --expires 720h
 ```
 
-**GitHub App**: its private key is never kept. To rotate its client secret, delete it on
-[Admin → Integrations](/admin/integrations) and create another; every connection is revoked at
-GitHub and people connect again (`spin git connect`). A person gives up their own token with
-`spin git disconnect github`.
+**GitHub App**: its private key is never kept. Its two secrets are replaced one at a time, on
+[Admin → Integrations](/admin/integrations) under *Secrets*, or from a file with a line
+`clientSecret: <the client secret>` or `webhookSecret: <the webhook secret>`:
+
+```
+spin admin forge replace-secrets github --secrets <file>
+```
+
+Nobody is disconnected, and each has its order:
+
+1. **Client secret**: make a new one on the app's page on GitHub, give it here, then delete the
+   old one there. GitHub takes both until then, and is asked about the new one before it is kept.
+2. **Webhook secret**: GitHub holds one, so change it there and give it here at once. What GitHub
+   sends in between is refused, and may be for a minute after. Wait that minute, then send it
+   again from the app's page, under Advanced > Recent deliveries.
+
+Deleting the app is for one that is out of use: it revokes every connection at GitHub. A person
+gives up their own token with `spin git disconnect github`.
 
 **Team secrets**: replace the value at its source, then set it again from standard input:
 

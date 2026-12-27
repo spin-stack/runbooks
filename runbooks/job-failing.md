@@ -67,8 +67,10 @@ below says what. Nothing breaks at once, but it piles up.
   (`spin project prebuilds <slug>`).
 - **`forge-revocations`**: revokes at the forge the tokens people and apps gave up, and finishes
   deleting an app. While it fails, a token given up still works at the forge. Check that the forge
-  is reachable and the app's credentials on [Admin → Integrations](/admin/integrations). This one
-  matters for security: escalate if it fails for more than a day.
+  is reachable. Where the error says it refused the app's credentials, give the app its new client
+  secret on [Admin → Integrations](/admin/integrations) ([key-rotation](key-rotation.md)): what
+  waited is revoked within ten minutes. This one matters for security: escalate if it fails for
+  more than a day.
 - **`pull-request-trailers`**: ends each pull request opened in a task with the Assisted-by line of
   the model that helped, as the task's person. While it fails, a pull request does not say which
   model helped, and one not reached within a day of being opened never will. Check that the forge is
