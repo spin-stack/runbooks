@@ -28,6 +28,12 @@ workspace to another runner on its own, as the installation's settings allow. Th
 writes that runner had not published (the amount is in the notice). The workspace is stopped on
 its new runner until they start it.
 
+A workspace whose runner went as it resumed there, before it said whether it came up, was taken off
+that runner and put back on the memory it was suspended with, which the notice says. If it did come up
+there, what it did since is lost. One with no memory, which was being restored with a snapshot's, is
+back on the disk it had: where the notice says that disk's runner is gone too, its owner recovers it
+again (`spin workspace recover <workspace>`) before they start it.
+
 Many such notices at once mean a runner, or several, went away.
 
 ## Diagnose
