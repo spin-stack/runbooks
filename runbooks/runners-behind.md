@@ -51,15 +51,15 @@ or stopped through it. The fleet has that much less room.
   one, of the new image, when the fleet needs the room:
 
   ```
-  spin admin runner drain <runner-id> --suspend
+  spin admin runner drain <runner-id>
   spin admin runner remove <runner-id>
   ```
 
   `remove` refuses a runner that is still the only home of a workspace's disk, naming them: run
   the drain again ([workspace-suspends-failing](workspace-suspends-failing.md)), or their owners
   stop them.
-- **A runner registered with a token** (self-hosted): drain it with `--suspend` so its workspaces
-  move, install the control plane's release on the machine, and join it again with a new token
+- **A runner registered with a token** (self-hosted): drain it so its workspaces move,
+  install the control plane's release on the machine, and join it again with a new token
   (`spin admin token create`). See [lost-runner](lost-runner.md) for taking the old host out.
 - **The control plane is the one behind** (an update stopped half way): finish the update of the
   control plane.

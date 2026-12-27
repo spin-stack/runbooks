@@ -30,7 +30,7 @@ A root shell is for a while, with a reason, and costs the runner:
   needs the room. A runner someone had root on runs no workspace again.
 
 A shell is for seeing why. To replace a runner without looking at it, no shell is needed:
-`spin admin runner drain <runner-id> --suspend`, then `spin admin runner remove <runner-id>`.
+`spin admin runner drain <runner-id>`, then `spin admin runner remove <runner-id>`.
 
 ## Diagnose
 

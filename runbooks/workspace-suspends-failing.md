@@ -19,7 +19,7 @@ label says who asked:
 
 | `reason` | Who asked |
 |---|---|
-| `drain` | A host being drained with `--suspend`, or going away for good. |
+| `drain` | A host being drained, or going away for good. |
 | `owner` | The workspace's owner put it down. |
 | `stop` | A stop on a host that can be taken away, which publishes the disk alone. |
 | `move` | A move to a host with room for what it holds. |
@@ -38,7 +38,7 @@ failed ([workspace-stop-backup-failed](workspace-stop-backup-failed.md)).
 1. See how many and which reason: *Workspaces suspended off their host, by who asked and how it
    ended* on [Admin → Metrics](/admin/metrics?dashboard=fleet).
 2. For a drain, the workspaces are named:
-   - in what `spin admin runner drain <runner-id> --suspend` printed: `Workspace ... was not
+   - in what `spin admin runner drain <runner-id>` printed: `Workspace ... was not
      suspended and runs on: ...`;
    - in [Admin → Audit](/admin/audit), the `host_evacuated` entry of the drain.
 3. Read why it failed in the control plane's log:
@@ -56,7 +56,7 @@ failed ([workspace-stop-backup-failed](workspace-stop-backup-failed.md)).
 - **A drain**: do not take the machine away yet. Run the drain again; it suspends what still runs:
 
   ```
-  spin admin runner drain <runner-id> --suspend
+  spin admin runner drain <runner-id>
   ```
 
   If a workspace fails again, its owner can stop it, which publishes its disk and gives up only
