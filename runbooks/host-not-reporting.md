@@ -72,13 +72,13 @@ host that is not connected cannot open one.
   runners, and its machine, with everything on its disks, is terminated:
 
   ```
-  spin admin runner drain <runner-id> --suspend
+  spin admin runner drain <runner-id>
   spin admin runner remove <runner-id>
   ```
 
   To see why first, open a [host-shell](host-shell.md) instead: it empties the runner the same
   way and retires it when the shell ends.
-- **Cannot tell yet**: stop placing on it until you know: `spin admin runner drain <runner-id>`.
+- **Cannot tell yet**: stop placing on it until you know: `spin admin runner cordon <runner-id>`.
 
 ## Verify
 

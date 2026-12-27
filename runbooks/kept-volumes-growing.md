@@ -57,7 +57,7 @@ disk and leave less room to place new workspaces. Nothing is lost.
   host's own disk or file system. Look at it on a [host-shell](host-shell.md).
 - **Stopped workspaces piling up on this host**: that is what keeping is for, and they free
   themselves when deleted or moved. If the host's disk is running out, stop placing on it with
-  `spin admin runner drain <runner-id>`, and ask the owners of workspaces they no longer use to
+  `spin admin runner cordon <runner-id>`, and ask the owners of workspaces they no longer use to
   delete them.
 - **Workspaces in the trash hold it**: the trash keeps their disks for the installation's
   trash days ([Admin → Settings](/admin/settings)); fewer days frees them sooner.

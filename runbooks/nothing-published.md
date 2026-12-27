@@ -50,7 +50,7 @@ that work is lost: this age is the recovery point (RPO). A stop or a move also w
 - **The volume is refused** (`durability_lost`, `publish_fenced`, ...): follow
   [volume-not-served](volume-not-served.md).
 - **The host is stuck and the store is fine**: move its workspaces off before you lose it.
-  `spin admin runner drain <runner-id> --suspend` suspends each running workspace, which publishes
+  `spin admin runner drain <runner-id>` suspends each running workspace, which publishes
   its disk, and resumes it on another runner. A workspace whose suspension fails stays where it
   is ([workspace-suspends-failing](workspace-suspends-failing.md)).
 
