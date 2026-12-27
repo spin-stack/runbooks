@@ -50,14 +50,13 @@ The owner runs these on their workspace:
    spin workspace site list <workspace>
    ```
 
-2. What it has reached, with the runner's own counters, the names it asked for and the
-   brokered requests of the last hour:
+2. What it was refused, and why, with what lets each through. It answers after the workspace
+   stopped too, and its Traffic page has the same rows:
 
    ```
-   spin workspace egress <workspace>
+   spin workspace egress <workspace> --refused
    ```
 
-   A destination missing here, with its lookup refused, is the policy.
 3. To see each lookup and each first connection let through or refused as it happens, turn on
    the watch and read it from the workspace's logs:
 
@@ -99,7 +98,7 @@ An administrator also checks:
 
 ## Verify
 
-`spin workspace egress <workspace>` lists the destination with packets both ways, and the
+`spin workspace egress <workspace>` lists the site as allowed, with bytes both ways, and the
 owner's command works. Turn the watch off when done.
 
 ## Escalate
