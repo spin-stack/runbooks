@@ -27,8 +27,9 @@ send traffic somewhere it should not).
 
 1. See it among others: *Workspaces that sent a lot today* on
    [Admin → Metrics](/admin/metrics?dashboard=fleet).
-2. See where it is sending. The workspace's owner runs this; it lists each destination with bytes
-   sent and received, while the workspace runs:
+2. See where it is sending. The workspace's owner runs this; it lists each site with the
+   bytes sent and received, the last first, while it runs and after it stopped. It shows 100 rows
+   unless `--limit` asks for more:
 
    ```
    spin workspace egress <workspace>
