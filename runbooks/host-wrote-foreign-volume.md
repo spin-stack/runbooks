@@ -41,7 +41,12 @@ Treat the host as taken until proven otherwise.
 
    A `VOLUME_REFUSAL_PUBLISH_FENCED` refusal is the rightful writer finding another host published
    over it.
-3. In the cloud, find the machine that answers to that host: on AWS, the instance whose role made
+3. The bucket alone does not tell a taken host from an honest one whose last publish crossed a move:
+   both leave a signed HEAD that no grant admits. Read the grants, the versions of
+   `volumes/<volume>/epoch` in the bucket (the metric's `volume` label names the disk), and which
+   host reports the disk now (`spin workspace status <workspace> --details`): an honest host wrote
+   once, under the epoch it had, as the next grant was made, and reports the disk no longer.
+4. In the cloud, find the machine that answers to that host: on AWS, the instance whose role made
    the requests, in CloudTrail's record of the bucket.
 
 ## Fix
