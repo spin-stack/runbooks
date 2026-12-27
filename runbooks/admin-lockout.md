@@ -8,14 +8,14 @@ applies_to:
   dashboards: []
 severity: info
 owner: security
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-27
 ---
 
 ## Symptoms
 
 Nobody can reach the Admin pages: every administrator is disabled, demoted, deleted, or logs in
-through an identity provider that is disabled or gone. Or the one administrator left lost every
-passkey and no other can clear them.
+through an identity provider that is disabled or gone. Or they log in, and *Administration* asks for
+a passkey they do not have: a login administers only once its person's passkey has proven it.
 
 The control plane refuses any change that would cause this: the database keeps an administrator
 who can log in (an instance admin, not disabled, with a password or whose last login was
@@ -31,9 +31,15 @@ way back is on the control plane's machine.
 
 ## Diagnose
 
-1. If somebody is still an administrator but lost their passkeys, another administrator clears
-   them on [Admin → Users](/admin/users) (*Clear passkeys*); they register a new one on their next
-   session. Stop here if that works.
+1. If an administrator logs in but has no passkey, or lost every one, give them a one-time password.
+   On the control plane's machine:
+
+   ```
+   sudo spin-controlplane bootstrap-password --for <email> --clear-passkeys
+   ```
+
+   It prints the address to log in at and the password, which opens one login, proven. In it they
+   add a passkey in [Settings → Passkeys](/settings/keys). Stop here if that works.
 2. If the installation's first administrator never chose their own password, that account still
    logs in. On the control plane's machine:
 
@@ -75,6 +81,8 @@ dashboard:
   UPDATE users SET instance_roles = ARRAY['operator', 'security_admin', 'auditor'] WHERE email = '<email>';
   ```
 
+  Without a passkey of theirs their login administers nothing yet: do step 1 of *Diagnose* for them.
+
 - **An administrator was disabled by mistake**:
 
   ```
@@ -82,18 +90,13 @@ dashboard:
    WHERE email = '<email>';
   ```
 
-- **The last administrator lost every passkey**: what *Clear passkeys* does.
-
-  ```
-  DELETE FROM user_passkeys WHERE user_id = '<user-id>';
-  ```
-
-These writes are not in the audit log. Write down what you changed, when and why, and give it to
-whoever owns security for the installation.
+These writes are not in the audit log; the one-time password is. Write down what you changed, when
+and why, and give it to whoever owns security for the installation.
 
 ## Verify
 
-The person logs in and opens [Admin → Users](/admin/users). The database's own rule holds again:
+The person logs in, proves the login with their passkey where *Administration* asks for it, and opens
+[Admin → Users](/admin/users). The database's own rule holds again:
 
 ```
 SELECT installation_has_an_admin_way_in(NULL, NULL);
