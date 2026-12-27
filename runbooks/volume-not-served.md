@@ -8,7 +8,7 @@ applies_to:
   dashboards: [fleet, storage]
 severity: critical
 owner: operator
-last_reviewed: 2026-12-12
+last_reviewed: 2026-12-27
 ---
 
 ## Symptoms
@@ -45,14 +45,14 @@ it writes from now on is lost with its host. Each failed restore reads the objec
 
    | `refusal` | What it means |
    |---|---|
-   | `image_missing` | The volume's layers are not where the host must find them: a stray delete, a lifecycle expiry in the bucket. Or an earlier release signed the image the disk was made from, and this one does not take its signature: the line says `not signed by a writer of its volume`. |
+   | `image_missing` | The volume's layers are not where the host must find them: a stray delete, a lifecycle expiry in the bucket. From a runner of an earlier release it may also be a store that did not answer: the line says so. Or an earlier release signed the image the disk was made from, and this one does not take its signature: the line says `not signed by a writer of its volume`. |
    | `durability_lost` | QEMU flagged the disk image corrupt. The last commit is the newest point that can be restored. |
-   | `no_read_view` | The chain cannot be opened end to end: an unreadable ancestry, or a store that would not answer. |
+   | `no_read_view` | The host could not read the volume's published history: the store did not answer, or a layer arrived cut short. Nothing is known to be lost. |
    | `no_key` | The volume is encrypted and the host holds no key, or the wrong one. |
    | `lease_lost` | The host's lease lapsed and it gave the device up. |
    | `isolated` | The host could reach neither the control plane nor the store, and paused the guest. |
    | `publish_fenced` | Another host published to this volume: this one is not its writer any more. |
-   | `history_unanchored` | The bucket's history is not the one the database anchors: something other than the writer changed the bucket. |
+   | `history_unanchored` | The bucket's history is not the one the database anchors: something other than the writer changed the bucket, or took its HEAD back. |
    | `attach_failed` | Everything else: QMP not answering, a `qemu-img` run that failed. The log line's error says which. |
 
 5. Look at the host: [Admin → Runners](/admin/runners) and *Volumes: refused, unplaced, at the depth
@@ -77,7 +77,12 @@ it writes from now on is lost with its host. Each failed restore reads the objec
   Do not delete anything in the bucket by hand. Escalate.
 - **`no_key`**: the host's key does not open the volume. Check the host's access to the key
   service (on AWS, its role's permission on the KMS key); the log line's detail says which.
-- **`durability_lost`, `no_read_view`, `attach_failed`**: move the workspace off the host. The
+- **`no_read_view`**: no loss is known, and what only that host has is still there, so do not recover the
+  workspace with `--accept-data-loss`. The line's error says why the store was not read. The host tries
+  again, every five minutes at the latest, and serves the volume once it can. On one host alone, it is that
+  host's network or its access to the bucket; on many, it is the store. Where the same object arrives damaged
+  each time, the bucket was changed: treat it as `history_unanchored`.
+- **`durability_lost`, `attach_failed`**: move the workspace off the host. The
   owner runs, and reads the cost before accepting it:
 
   ```
