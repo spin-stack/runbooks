@@ -38,8 +38,9 @@ way back is on the control plane's machine.
    sudo spin-controlplane bootstrap-password --for <email> --clear-passkeys
    ```
 
-   It prints the address to log in at and the password, which opens one login, proven. In it they
-   add a passkey in [Settings → Passkeys](/settings/keys). Stop here if that works.
+   It prints the address to log in at and the password, which opens one login, proven, and none after
+   an hour: run it again then. In that login they add a passkey in
+   [Settings → Passkeys](/settings/keys). Stop here if that works.
 2. If the installation's first administrator never chose their own password, that account still
    logs in. On the control plane's machine:
 
