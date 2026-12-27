@@ -56,8 +56,8 @@ is ever moved on its own, and the owner must recover by hand.
    ```
 
    which changes nothing and prints the cost.
-3. `spin workspace status <workspace>` (run by the owner) shows what the control plane, the
-   supervisor, the runner and the volume each believe.
+3. `spin workspace status <workspace> --details` (run by the owner) shows what the control plane,
+   the supervisor, the runner and the volume each believe.
 
 ## Fix
 
@@ -93,6 +93,6 @@ is ever moved on its own, and the owner must recover by hand.
 Stop if `recover --accept-data-loss` fails with no runner able to take the disk
 (`RESOURCE_EXHAUSTED`) while runners have room, or if the runner is connected and the workspace
 still will not start. Bring the workspace id, the runner id, the output of
-`spin workspace status <workspace>`, the trace id of the failed call from
+`spin workspace status <workspace> --details`, the trace id of the failed call from
 [Admin → Traces](/admin/traces) and `spin version`, and open an issue at
 https://github.com/spin-stack/spin/issues.

@@ -63,4 +63,4 @@ After a resize, `spin workspace get <workspace>` shows the memory it holds, and 
 
 If a workspace with memory to spare is reported out of memory, open an issue at
 https://github.com/spin-stack/spin/issues with the workspace id, its history, the output of
-`spin workspace status <workspace>` and `spin admin versions`.
+`spin workspace status <workspace> --details` and `spin admin versions`.
