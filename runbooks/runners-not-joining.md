@@ -14,9 +14,9 @@ last_reviewed: 2026-12-27
 ## Symptoms
 
 **No Runner Of This Release Joins** fires when, twice in a row, the control plane asked a kind of
-runner's autoscaling group for a machine and no runner joined from it within 15 minutes
-(`runner_tries_never_joined` at 2 or more, by `class`). No runner of the control plane's release has
-joined from what the group starts now.
+runner's autoscaling group for a machine and no runner of its own release joined from it
+(`runner_tries_never_joined` at 2 or more, by `class`): none joined within 15 minutes, or the one that
+did is of the release before.
 
 [Admin → Overview](/admin) says the same, and since when. It is usually seen after an update whose
 runner image does not come up, or after a change of the network or of a role the runners use.
@@ -27,15 +27,20 @@ runner image does not come up, or after a change of the network or of a role the
   take no new one. The installation takes none of them away, but the one below.
 - A workspace that starts waits until a runner joins. One that is stopped or suspended meanwhile
   keeps its disk, and waits too when its owner starts it.
-- A kind of runner at its most machines has no place for a try. It gave up one older runner for it, the
-  one that held least. What ran there was suspended, and waits for a runner.
+- A kind of runner at its most machines has no place for a try. It gave up one older runner for it: an
+  idle one, or the one that held least. What ran there was suspended, and waits for a runner.
+- Where none of its older runners can be emptied, it asks for no machine and starts no workspace. This
+  alert does not fire for that. [Admin → Overview](/admin) says it after an hour, and what each runner
+  still holds.
 
 The control plane goes on asking for one machine at a time. It waits longer after each that does not
 join, from 5 minutes up to 30. Once one runner joins, the rest of the update follows by itself.
 
 ## Diagnose
 
-1. Read what the new machines said as they started. In the directory of the installation's module:
+1. [Admin → Overview](/admin) says that the last runner is of the release before: the group still starts
+   that release's image. Skip to Fix.
+2. Read what the new machines said as they started. In the directory of the installation's module:
 
    ```
    tofu output boot_log
@@ -44,22 +49,29 @@ join, from 5 minutes up to 30. Once one runner joins, the rest of the update fol
    It prints one command for each role. Run the runner's. The last lines of a machine that failed name
    the step and the cause, before *this machine is not installed*. A machine that joined says *This
    machine joined the installation*.
-2. No lines at all from a new machine: its image does not start, or it reaches no log. In the EC2
+3. No lines at all from a new machine: its image does not start, or it reaches no log. In the EC2
    console, look at the machine while it runs or soon after it ends: its status checks, and *Get system
    log*. The group's *Activity* says when each was started and ended.
-3. *Joining the installation* failed: the line says what the control plane answered.
+4. *Joining the installation* failed: the line says what the control plane answered.
    - *is not a role this installation's hosts are*, or *names no role whose machines join it*: the
      installation's configuration names another role under `host_join` than the runners' machines have.
    - The attestation was refused: the image is not one the control plane trusts for its runners
      (`host_attestation.runner`).
    - It timed out, or the name was not found: the machine does not reach the control plane. Look at the
      subnet's routes, the security groups and the DNS name.
-4. See which runners are left and what they run: `spin admin versions`, `spin admin runner list`.
+5. See which runners are left and what they run: `spin admin versions`, `spin admin runner list`.
 
 ## Fix
 
 - **The configuration, a role or the network is wrong**: correct it in the module's inputs and apply.
   Nothing else is needed. The next machine the control plane asks for starts on it, within 30 minutes.
+- **The group still starts the release before**: the apply of the update did not reach the runners, or
+  the module's `image_ids` names an image of the release before. Correct it and apply.
+- **No older runner can be emptied**: each is not connected, or holds a workspace that failed or that an
+  administrator holds. A failed one leaves once it is stopped (`spin workspace stop --force`, which keeps
+  its disk) or deleted. A held one is released first ([quarantine-workspace](quarantine-workspace.md)).
+  The runner is then emptied and makes the place by itself. For one that is not connected and does not
+  come back, see [lost-runner](lost-runner.md).
 - **The image does not come up**: move to a release whose image does. The control plane that runs has
   let people in, so nothing goes back by itself.
   - A newer release is out: set `spin_version` to it and apply.
