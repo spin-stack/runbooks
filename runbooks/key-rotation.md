@@ -8,7 +8,7 @@ applies_to:
   dashboards: []
 severity: info
 owner: security
-last_reviewed: 2026-11-28
+last_reviewed: 2026-12-27
 ---
 
 ## Symptoms
@@ -65,6 +65,17 @@ machine:
 sudo spin-controlplane proxy-token --name <proxy> --revoke
 sudo spin-controlplane proxy-token --name <proxy> --expires 720h
 ```
+
+**The relay's key** (the proxy checks the tokens of sessions into workspaces with it; whoever holds
+it can keep tunnels open on the proxy, and enters no workspace), on the control plane's machine:
+
+```
+sudo spin-controlplane secrets replace relay-key
+```
+
+No session is cut or refused. The key before stops being taken three and a half minutes later. It
+refuses while the serving control plane does not seal under the newest version of the
+installation's encryption key, as the re-seal below does.
 
 **GitHub App**: its private key is never kept. Its two secrets are replaced one at a time, on
 [Admin → Integrations](/admin/integrations) under *Secrets*, or from a file with a line
