@@ -51,8 +51,9 @@ signed for it keeps its agents until a round is made.
    ```
 
 2. Why each stopped. An entry has `holds: false` with the reason in the verifier's own words, or
-   `holds: true` when it is proved again. The owner's email, `spin workspace status` and the
-   workspace's page say the same as a sentence, which is what *Fix* goes by:
+   `holds: true` when it is proved again. The owner's email,
+   `spin workspace status <workspace> --details` and the workspace's page say the same as a
+   sentence, which is what *Fix* goes by:
 
    ```
    spin admin audit --action workspace_attestation --since 0

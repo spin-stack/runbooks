@@ -59,7 +59,8 @@ may reach out while nothing reports what it does.
 - **The guest ran out of memory**: the owner starts it again and gives it more
   (`spin workspace resize <workspace> --memory 8GB`), or uses a larger size.
 - **It keeps happening to one workspace with nothing in its console**: compare
-  `spin workspace status <workspace>`, which shows what the supervisor last said, and escalate.
+  `spin workspace status <workspace> --details`, which shows what the supervisor last said, and
+  escalate.
 - **The job fails**: it fails when it cannot reach the database; see
   [database-slow](database-slow.md). Then run it again:
 
@@ -69,8 +70,8 @@ may reach out while nothing reports what it does.
 
 ## Verify
 
-The owner's `spin workspace start <workspace>` brings it to running and `spin workspace status`
-shows the supervisor reporting. The job's last run on Admin → Jobs succeeded.
+The owner's `spin workspace start <workspace>` brings it to running, and
+`spin workspace status <workspace> --details` shows the supervisor reporting. The job's last run on Admin → Jobs succeeded.
 
 ## Escalate
 

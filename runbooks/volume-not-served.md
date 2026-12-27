@@ -40,7 +40,7 @@ it writes from now on is lost with its host. Each failed restore reads the objec
    `body.message:"restore finished without a chain"` the same way.
 2. Find whose it is: `spin admin storage list` lists every volume with what it is.
 3. The workspace's owner sees every party's view, the volume's included, with
-   `spin workspace status <workspace>`.
+   `spin workspace status <workspace> --details`.
 4. Read the refusal:
 
    | `refusal` | What it means |
