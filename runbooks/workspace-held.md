@@ -8,7 +8,7 @@ applies_to:
   dashboards: [fleet, storage]
 severity: critical
 owner: operator
-last_reviewed: 2026-11-12
+last_reviewed: 2026-12-27
 ---
 
 ## Symptoms
@@ -33,8 +33,9 @@ had not published to the object store. That work is on the silent runner's disk 
 
 The control plane moves a workspace off a silent runner on its own only when the installation
 says so: `rehome_after_seconds` set, and the runner's unpublished bytes at or under
-`rehome_max_unpublished_bytes`. HELD means one of these: the cost is over that limit, or the
-runner never reported what it had not published. Both settings unset (the default) means nothing
+`rehome_max_unpublished_bytes`. HELD means one of these: the cost is over that limit, the
+runner never reported what it had not published, or it could not read all it has of the disk, so
+how much is unpublished is not known. Both settings unset (the default) means nothing
 is ever moved on its own, and the owner must recover by hand.
 
 ## Diagnose
@@ -55,7 +56,10 @@ is ever moved on its own, and the owner must recover by hand.
    spin workspace recover <workspace>
    ```
 
-   which changes nothing and prints the cost.
+   which changes nothing and prints the cost. Where the runner could not read all of the disk, the
+   cost is not known. A workspace that was suspended and whose runner is connected is then started
+   with `spin workspace start <workspace> --from-disk`: it gives up those writes and the memory, and
+   the disk left behind stays on its runner.
 3. `spin workspace status <workspace> --details` (run by the owner) shows what the control plane,
    the supervisor, the runner and the volume each believe.
 
