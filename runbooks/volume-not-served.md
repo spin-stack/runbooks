@@ -74,9 +74,10 @@ it writes from now on is lost with its host. Each failed restore reads the objec
   readable on this release. If there was no upgrade, treat it as the next case.
 - **`history_unanchored`, any other `image_missing`**: the bucket was changed from outside Spinbox. Find
   who in the cloud's audit log of the bucket; Object Lock kept the version the database anchors.
-  Do not delete anything in the bucket by hand. Escalate. Where the line says `HEAD is not signed by a writer`
-  and `its image is of <release>`, nobody needs to have changed the bucket: a runner of a release too old to be
-  taken now published it. Escalate it as that.
+  Do not delete anything in the bucket by hand. Escalate. While the bucket does not have the disk's
+  newest commit, the workspace is moved to no other runner: the one it is on may have the only copy.
+  Where the line says `HEAD is not signed by a writer` and `its image is of <release>`, nobody needs to
+  have changed the bucket: a runner of a release too old to be taken now published it. Escalate it as that.
 - **`no_key`**: the host's key does not open the volume. Check the host's access to the key
   service (on AWS, its role's permission on the KMS key); the log line's detail says which.
 - **`no_read_view`**: no loss is known, and what only that host has is still there, so do not recover the
