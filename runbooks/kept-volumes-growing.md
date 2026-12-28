@@ -24,7 +24,8 @@ another host holds it now.
 ## Impact
 
 Each kept volume is a workspace's disk on that host. Growing without end, they fill the host's
-disk and leave less room to place new workspaces. Nothing is lost.
+disk and leave less room to place new workspaces. Nothing is lost while the host is there: what
+some of them have may be nowhere else ([disk-only-on-its-runner](disk-only-on-its-runner.md)).
 
 ## Diagnose
 
@@ -36,8 +37,8 @@ disk and leave less room to place new workspaces. Nothing is lost.
    - **Freed as usual, kept still climbing**: released volumes nobody takes back - stopped
      workspaces whose disk stays on this host.
 2. Check that deletions finish: the deleted workspaces wait out the installation's trash days,
-   then the `workspace-trash` job erases them. A host frees a deleted volume only once it is gone
-   both from the database and from the object store, and only when the store answers. On
+   then the `workspace-trash` job erases them. A host frees a deleted volume only where the object
+   store has the mark that the delete left there, and only when the store answers. On
    [Admin → Jobs](/admin/jobs?job=workspace-trash), is the job succeeding?
 3. Check that the host asks: the runner logs when it cannot free a volume.
 
