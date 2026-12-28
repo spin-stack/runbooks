@@ -102,8 +102,9 @@ below says what. Nothing breaks at once, but it piles up.
   bucket holds. While it fails they stay, the bucket costs what they take, and
   [Admin → Storage](/admin/storage) shows an older reading. Check the object store's permissions.
   An error that says a volume "has a HEAD or a commit that cannot be read" is of that volume alone:
-  every other one was collected. It names the object that has to read again. Where that is the
-  `HEAD` of a host that never had the volume, delete it from the bucket: no history has it. The error
+  every other one was collected. It names the object that has to read again. Do not delete an object
+  of a newer format: update the control plane, which then reads it. A `HEAD` with nothing under
+  `volumes/<volume-id>/hosts/<host>/commits/` is in no history: delete it from the bucket. The error
   says how to remove a volume that nothing needs.
 - **`bill`**: reads what the cloud bills the installation, a few times a day. While it fails,
   [Admin → Costs](/admin/costs) shows the last reading. Check the control plane's permission to
