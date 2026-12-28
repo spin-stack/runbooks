@@ -18,7 +18,7 @@ it does not serve, and which nothing says are elsewhere (`kept_volumes_only_here
 
 A runner that lost a disk deletes it once another has all that it published. Here nothing says so, so it keeps the disk
 until a person decides. This follows a restore of the database or of the bucket to an earlier day. A runner that was
-away for longer than a month can have some too.
+away for longer than a month can have some too, of disks that an earlier release deleted.
 
 ## Impact
 
@@ -38,7 +38,7 @@ in the bucket. **Nothing keeps the runner for them**: a drain, an update or the 
 
    | `why` | What happened |
    |---|---|
-   | the database does not have it, and nobody is known to have deleted it | The disk was made after the day that the database was restored to. Or it was deleted while its runner was away for longer than a month. |
+   | the database does not have it, and nobody is known to have deleted it | The bucket has no mark of its delete, and the database has no record of one. The disk was made after the day that the database was restored to. Or it was deleted by a release that kept no record, or after that day, and its runner asked more than a month later. |
    | ... looking for commit ... in its history | The disk goes on elsewhere, and what it goes on from does not have the last thing this runner published. The bucket was restored to a day before it. |
    | ... does not say which commit it is over | An earlier release moved the disk, and did not record what it went on from. The next time that the disk moves, this ends by itself if nothing is missing. |
    | its runner cannot read its record of it ... | The record on this runner is damaged. What it had published is not known. |
