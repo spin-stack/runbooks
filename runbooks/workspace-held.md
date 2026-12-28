@@ -47,6 +47,8 @@ HELD may also say that no other runner is given the disk. The notice then has on
   newest writes.**
 - **The store no longer has what the disk was last moved with, or has it from another release that this
   one does not read.** No runner can open it.
+- **The runners of this release refuse a signature on the disk**, as they refuse those that an earlier
+  release made. None of them opens it, the silent one included once it runs this release.
 
 ## Diagnose
 
@@ -96,6 +98,9 @@ HELD may also say that no other runner is given the disk. The notice then has on
   refused. The owner makes another workspace from an earlier snapshot
   (`spin workspace create --from <snapshot-id>`). A disk that another release wrote opens again once the
   installation runs that release.
+- **The notice says that this release's runners refuse a signature on the disk**: a recover stays
+  refused, whether the runner comes back or not, and nothing was deleted. The release that signed the
+  disk still opens it. Meanwhile the owner makes a new workspace to work in.
 - **The owner cannot recover it, and you recover it for them**: run it first without
   `--accept-data-loss` to see the work that is given up; nothing changes until you pass it.
   `--reason` is required:
