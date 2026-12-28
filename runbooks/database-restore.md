@@ -202,8 +202,8 @@ since: pick the latest point before the bad write.
   the workspace back to its owner. Its disk stays: what it had published is in the bucket, and what it had not is on
   its runner alone. Before anybody removes anything:
   - Note what was made since the point (the audit log from before the restore, or its owners), and what of it matters.
-  - Remove nothing that the storage page or `spin admin storage` calls an orphan. That deletes the disk in the bucket and
-    on its runner.
+  - Remove nothing that the storage page or `spin admin storage list` calls an orphan. That deletes the disk in the
+    bucket and on its runner.
   - Drain, replace and remove no runner until each of those workspaces is accounted for. Where autoscaling is on, an
     idle runner is given back by itself after an hour or so: raise *Give back an idle runner after (minutes)* in the
     installation's settings (`autoscaling_idle_minutes`) as soon as the control plane is up.
