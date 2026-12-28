@@ -58,8 +58,8 @@ hammering the API, and the limit is doing its job. Both want a look.
   be revoked by its owner (`spin api-key revoke <key-id>`). Every session and key of one person
   spends the same budget, so a tool that loops refuses that person's other work too.
 - **Refusals of callers who are not logged in all show one address**: the control plane is not
-  seeing the caller's real address, and they share one budget. People who are logged in are not
-  affected: their budget is their own, whatever address they come from.
+  seeing the caller's real address, and they share one budget. People who are logged in spend a budget
+  of their own, and are refused too while the budget of the address they come from is spent.
   - *The proxy's*: the control plane takes `X-Forwarded-For` only from a trusted proxy (loopback
     always, and whatever [Admin → Security](/admin/security) lists as *Trusted proxies*); add the
     proxy. A proxy must overwrite or append `X-Forwarded-For`: its rightmost entry is the one read,
