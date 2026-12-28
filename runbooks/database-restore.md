@@ -208,6 +208,11 @@ since: pick the latest point before the bad write.
     idle runner is given back by itself after an hour or so: raise *Give back an idle runner after (minutes)* in the
     installation's settings (`autoscaling_idle_minutes`) as soon as the control plane is up.
 
+  **A runner that joined after that point** is not in the restored database either. Where autoscaling is on, its machine
+  counts as one that no runner ever joined from. It may be given back as soon as the control plane starts, with every disk
+  on it, and `autoscaling_idle_minutes` does not hold it. Before step 2, compare when each runner joined with the point.
+  If a runner joined after it, do not restore: note which ones, and escalate.
+
   This procedure puts back the database alone, and **leaves the installation's bucket as it is**. Do not put the bucket
   back to an older day beside it: once the control plane runs on both, each runner is told that the disks made since were
   deleted, and removes them within seconds. If both were put back already, do not start the control plane. Stop the
