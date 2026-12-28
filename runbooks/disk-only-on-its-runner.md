@@ -43,10 +43,15 @@ in the bucket. **Nothing keeps the runner for them**: a drain, an update or the 
    | ... does not say which commit it is over | An earlier release moved the disk, and did not record what it went on from. The next time that the disk moves, this ends by itself if nothing is missing. |
    | its runner cannot read its record of it ... | The record on this runner is damaged. What it had published is not known. |
 
+   A line where `aside_of` has a value is of a disk that this runner was given again, after the bucket was put back. The
+   runner serves what the bucket has of it, and set aside what it had itself. `aside_of` is then the disk that the
+   workspace has, which runs without what is only here, and `volume_id` is the name of what was set aside: copy it out,
+   and remove it, by that one.
+
 3. Say whose it is. [Admin → Storage](/admin/storage) lists the disks that are in the bucket, each with its workspace.
-   One that the database does not have is listed as an orphan, and only its runner and the time of its files say whose
-   it was: ask who worked in that time. **Remove no orphan there**: that deletes the disk in the bucket and on its
-   runner.
+   For a line with `aside_of`, look for that one. A disk that the database does not have is listed as an orphan, and only
+   its runner and the time of its files say whose it was: ask who worked in that time. **Remove no orphan there**: that
+   deletes the disk in the bucket and on its runner.
 
 ## Fix
 
