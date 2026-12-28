@@ -46,14 +46,14 @@ it writes from now on is lost with its host. Each failed restore reads the objec
    | `refusal` | What it means |
    |---|---|
    | `image_missing` | The volume's layers are not where the host must find them: a stray delete, a lifecycle expiry in the bucket. From a runner of an earlier release it may also be a store that did not answer: the line says so. Or an earlier release signed the image the disk was made from, and this one does not take its signature: the line says `not signed by a writer of its volume`. |
-   | `durability_lost` | QEMU flagged the disk image corrupt. The last commit is the newest point that can be restored. |
+   | `durability_lost` | QEMU flagged the disk image corrupt, or a layer still to be published is damaged or gone. The last commit is the newest point that can be restored. |
    | `no_read_view` | The host could not read the volume's published history: the store did not answer, or a layer arrived cut short. Nothing is known to be lost. |
    | `no_key` | The volume is encrypted and the host holds no key, or the wrong one. |
    | `lease_lost` | The host's lease lapsed and it gave the device up. |
    | `isolated` | The host could reach neither the control plane nor the store, and paused the guest. |
    | `publish_fenced` | Another host published to this volume: this one is not its writer any more. |
-   | `history_unanchored` | The bucket's history is not the one the database anchors: something other than the writer changed the bucket, or took its HEAD back. |
-   | `attach_failed` | Everything else: QMP not answering, a `qemu-img` run that failed. The log line's error says which. |
+   | `history_unanchored` | The bucket's history is not the one the database anchors: something other than the writer changed the bucket, or took its HEAD back. Or this release takes no signature on the volume's HEAD: the line says `HEAD is not signed by a writer`. |
+   | `attach_failed` | Everything else: QMP not answering, a `qemu-img` run that failed, a file of the volume that the host could not read. The log line's error says which. |
 
 5. Look at the host: [Admin → Runners](/admin/runners) and *Volumes: refused, unplaced, at the depth
    ceiling* on [Admin → Metrics](/admin/metrics?dashboard=fleet).
@@ -74,7 +74,9 @@ it writes from now on is lost with its host. Each failed restore reads the objec
   readable on this release. If there was no upgrade, treat it as the next case.
 - **`history_unanchored`, any other `image_missing`**: the bucket was changed from outside Spinbox. Find
   who in the cloud's audit log of the bucket; Object Lock kept the version the database anchors.
-  Do not delete anything in the bucket by hand. Escalate.
+  Do not delete anything in the bucket by hand. Escalate. Where the line says `HEAD is not signed by a writer`
+  and `its image is of <release>`, nobody needs to have changed the bucket: a runner of a release too old to be
+  taken now published it. Escalate it as that.
 - **`no_key`**: the host's key does not open the volume. Check the host's access to the key
   service (on AWS, its role's permission on the KMS key); the log line's detail says which.
 - **`no_read_view`**: no loss is known, and what only that host has is still there, so do not recover the
@@ -82,7 +84,8 @@ it writes from now on is lost with its host. Each failed restore reads the objec
   again, every five minutes at the latest, and serves the volume once it can. On one host alone, it is that
   host's network or its access to the bucket; on many, it is the store. Where the same object arrives damaged
   each time, the bucket was changed: treat it as `history_unanchored`.
-- **`durability_lost`, `attach_failed`**: move the workspace off the host. The
+- **`durability_lost`, `attach_failed`**: the host tries again on each cycle, and an `attach_failed` that was
+  only a busy host ends by itself. If the refusal stays, move the workspace off the host. The
   owner runs, and reads the cost before accepting it:
 
   ```
