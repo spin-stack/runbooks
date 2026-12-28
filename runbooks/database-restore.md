@@ -198,6 +198,21 @@ since: pick the latest point before the bad write.
   choose the old runner or a third one: then the workspace starts from the last commit in the store, and what the
   runner that had the disk last had not published is given up.
 
+  **A workspace made after that point** is not in the restored database. Its machine is stopped, and no command gives
+  the workspace back to its owner. Its disk stays: what it had published is in the bucket, and what it had not is on
+  its runner alone. Before anybody removes anything:
+  - Note what was made since the point (the audit log from before the restore, or its owners), and what of it matters.
+  - Remove nothing that the storage page or `spin admin storage` calls an orphan. That deletes the disk in the bucket and
+    on its runner.
+  - Drain, replace and remove no runner until each of those workspaces is accounted for. Where autoscaling is on, an
+    idle runner is given back by itself after an hour or so: raise *Give back an idle runner after (minutes)* in the
+    installation's settings (`autoscaling_idle_minutes`) as soon as the control plane is up.
+
+  This procedure puts back the database alone, and **leaves the installation's bucket as it is**. Do not put the bucket
+  back to an older day beside it: once the control plane runs on both, each runner is told that the disks made since were
+  deleted, and removes them within seconds. If both were put back already, do not start the control plane. Stop the
+  runners first, and escalate.
+
   What a restore refuses, and what to do instead:
   - `the database is serving: on this machine`: step 2 was skipped; stop the database first.
   - `the database is serving: on <machine>`: another machine holds the database. Restore there,
