@@ -8,7 +8,7 @@ applies_to:
   dashboards: [fleet, storage]
 severity: critical
 owner: operator
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 ## Symptoms
@@ -49,7 +49,7 @@ it writes from now on is lost with its host. Each failed restore reads the objec
    | `durability_lost` | QEMU flagged the disk image corrupt, or a layer still to be published is damaged or gone. The last commit is the newest point that can be restored. |
    | `no_read_view` | The host could not read the volume's published history: the store did not answer, or a layer arrived cut short. Nothing is known to be lost. |
    | `no_key` | The volume is encrypted and the host holds no key, or the wrong one. |
-   | `lease_lost` | The host's lease lapsed and it gave the device up. |
+   | `lease_lost` | The host's lease lapsed, and the bucket says that another host was given the volume since. This one gave it up for good: it serves it again only once it is given it anew. |
    | `isolated` | The host could reach neither the control plane nor the store, and paused the guest. |
    | `publish_fenced` | Another host published to this volume: this one is not its writer any more. |
    | `history_unanchored` | The bucket's history is not the one the database anchors: something other than the writer changed the bucket, or took its HEAD back. Or this release takes no signature on the volume's HEAD: the line says `HEAD is not signed by a writer`. |
@@ -60,9 +60,13 @@ it writes from now on is lost with its host. Each failed restore reads the objec
 
 ## Fix
 
-- **`isolated`, `lease_lost`**: the host's network. When it reaches the control plane and the
-  store again it reports and serves. If it does not come back, follow
-  [host-not-reporting](host-not-reporting.md).
+- **`isolated`**: the host's network. When it reaches the control plane and the store again it reports
+  and serves. If it does not come back, follow [host-not-reporting](host-not-reporting.md).
+- **`lease_lost`**: the same network, but the volume does not come back with it, nor with a restart of the
+  runner. Where the workspace was moved, the host it is on now serves it, and this refusal ends with the move.
+  Where `spin workspace status <workspace> --details` still shows it on this runner, its disk has to be given to a
+  runner anew: the owner recovers it, as for `durability_lost` below, and reads the cost first. If the next runner
+  refuses the disk too, escalate.
 - **`publish_fenced`**: two hosts wrote one volume. Follow
   [host-wrote-foreign-volume](host-wrote-foreign-volume.md) before anything else.
 - **`image_missing` with `not signed by a writer of its volume`**, after an upgrade: the disk was
