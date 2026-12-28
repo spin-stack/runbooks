@@ -106,6 +106,19 @@ below says what. Nothing breaks at once, but it piles up.
   of a newer format: update the control plane, which then reads it. A `HEAD` with nothing under
   `volumes/<volume-id>/hosts/<host>/commits/` is in no history: delete it from the bucket. The error
   says how to remove a volume that nothing needs.
+  An error that names one `HEAD` or commit at every run, while the store answers for the rest, is of
+  an object that the store does not open for the control plane. Nothing is collected until another
+  is in its place. Where the control plane was just updated, wait a quarter of an hour first: until
+  then a runner's credential from before can write it again.
+  Put back the version before it: `aws s3api list-object-versions` shows it, and
+  `aws s3api copy-object` takes it with `?versionId=<id>` at the end of the source. Where there is
+  none, delete the object without naming a version; for a commit, first put back its runner's `HEAD`
+  from before it. The version that does not open stays in the bucket until its Object Lock and the
+  bucket's lifecycle let it go.
+  If the next run stops at a version of that commit, the volume's history needs it, and only
+  deleting the volume ends that. Its disk is lost with it, so ask its owner first. Then
+  `controlplane storage delete-volume <volume-id>`, or `spin admin storage remove <volume-id>` where
+  the database has no row of it.
 - **`bill`**: reads what the cloud bills the installation, a few times a day. While it fails,
   [Admin → Costs](/admin/costs) shows the last reading. Check the control plane's permission to
   read the bill and the installation's `bill_scope`.
