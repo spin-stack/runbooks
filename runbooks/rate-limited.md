@@ -47,6 +47,7 @@ hammering the API, and the limit is doing its job. Both want a look.
 3. A `user_id` in the lines means one person's own budget ran out: who is that, and is the
    method one that one of their tools calls in a loop? No `user_id` means an address's budget:
    is it one you know (a CI runner, the installation's own proxy)?
+   An IPv6 address counts as its /64, so several addresses in the log can be one budget.
 4. The limits in force are on [Admin → Security](/admin/security), *Rate limits and sessions*.
 
 ## Fix
