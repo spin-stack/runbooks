@@ -8,7 +8,7 @@ applies_to:
   dashboards: [spin-db-performance]
 severity: info
 owner: operator
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-28
 ---
 
 ## Symptoms
@@ -191,6 +191,12 @@ since: pick the latest point before the bad write.
      ```
      sudo systemctl start spin-postgres.service spin-controlplane.service
      ```
+
+  A disk that was given to a runner after that point may be refused as `lease_lost`
+  ([volume-not-served](volume-not-served.md)): the restored database names the runner that had it before, and that
+  one does not write over what came after. `spin workspace recover <workspace> --accept-data-loss` ends it, but may
+  choose the old runner or a third one: then the workspace starts from the last commit in the store, and what the
+  runner that had the disk last had not published is given up.
 
   What a restore refuses, and what to do instead:
   - `the database is serving: on this machine`: step 2 was skipped; stop the database first.
