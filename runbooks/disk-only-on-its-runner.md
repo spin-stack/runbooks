@@ -62,7 +62,7 @@ and that page does not keeps nothing** (step 2).
 
    | `why` | What happened |
    |---|---|
-   | the database does not have it, and nobody is known to have deleted it | The bucket has no mark of its delete, and the database has no record of one. The disk was made after the day that the database was restored to. Or it was deleted by a release that kept no record, or after that day, and its runner asked more than a month later. |
+   | the database does not have it, and nobody is known to have deleted it | The database has no record of its delete. The disk was made after the day that the database was restored to, and may have been deleted since. The bucket does not tell the two apart, as a bucket that is restored in its place marks what it lacks as deleted. Or it was deleted by a release that kept no record. Ask who had it. If it was deleted, go on with *Nobody wants it* below. |
    | ... never reaches commit ..., or ... measures ..., and the database anchors ... | The bucket's history of the disk does not have the last thing that this runner published. The bucket was restored to a day before it. Or, with nothing restored, the runner's program ended while it merged what it had published of a suspended disk into one: the bucket has all of it, under a name that the runner does not know. |
    | ... has no history in the bucket ... | The same, to a day before anything of the disk was published. |
    | ... the HEAD volume ... is granted over ... | The bucket does not have the disk's history whole, as after a restore of a part of it. |
@@ -119,8 +119,16 @@ and that page does not keeps nothing** (step 2).
    the TPM held last is not set aside with a disk, so it may be gone. Ask for a recovery key or a passphrase of theirs, and
    see that it opens the copy, before you remove anything.
 
-**Nobody wants it, or it is copied.** A machine of an autoscaling group is removed with all of its disks. The command
-lists the ones that only it may have before it asks:
+**Nobody wants it, or it is copied.** One disk that no workspace has is removed alone, also where the bucket has nothing
+of it and [Admin → Storage](/admin/storage) does not list it. It asks first, and the runner deletes the disk within a
+minute:
+
+```
+spin admin storage remove <volume_id> --accept-data-loss
+```
+
+A machine of an autoscaling group is removed with all of its disks. The command lists the ones that only it may have
+before it asks:
 
 ```
 spin admin runner remove <runner-id> --taken --leave-workspaces
