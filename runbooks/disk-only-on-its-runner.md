@@ -4,11 +4,11 @@ title: A runner has the only copy of a disk
 applies_to:
   alerts: [disk-only-on-its-runner]
   jobs: []
-  events: []
+  events: [DISK_SET_ASIDE]
   dashboards: [storage]
 severity: warning
 owner: operator
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-29
 ---
 
 ## Symptoms
@@ -19,6 +19,13 @@ it does not serve, and which nothing says are elsewhere (`kept_volumes_only_here
 A runner that lost a disk deletes it once another has all that it published. Here nothing says so, so it keeps the disk
 until a person decides. Most often this follows a restore of the database or of the bucket to an earlier day. A runner
 that was away for long can have some with nothing restored: step 2 says which.
+
+The owner of a workspace is emailed, and sees in the workspace's history, where one of them was set aside from its disk:
+
+> Workspace `<workspace>` started on an older copy of its disk
+
+with the time up to which its disk was saved, where that is known. They were told to see what is missing and to ask an
+administrator. That is once for each disk set aside, and comes before the alert.
 
 ## Impact
 
@@ -69,7 +76,9 @@ and that page does not keeps nothing** (step 2).
    A line where `aside_of` has a value is of a disk that this runner was given again, after the bucket was put back. The
    runner serves what the bucket has of it, and set aside what it had itself. `aside_of` is then the disk that the
    workspace has, which runs without what is only here, and `volume_id` is the name of what was set aside: copy it out,
-   and remove it, by that one.
+   and remove it, by that one. Its `why` begins with "it was set aside as its runner was granted volume ... again", and
+   what follows is in the table. On the runner's page it is `disk <volume_id> (<workspace>, set aside)`.
+   **Deleting the workspace deletes what was set aside of its disk too**, on whichever runner it is.
 
 3. Say whose it is. [Admin → Storage](/admin/storage) lists the disks that are in the bucket, each with its workspace.
    For a line with `aside_of`, look for that one. A disk that the database does not have is listed as an orphan, and
@@ -101,6 +110,10 @@ and that page does not keeps nothing** (step 2).
    for it. It is a whole disk, not encrypted: treat it as the workspace itself.
 4. Open the copy on a Linux machine with `qemu-nbd --read-only`, and give its owner the files. There is no command that
    puts a disk back into a workspace.
+
+   Did the owner encrypt files or a disk inside the workspace with a key that its TPM holds? The copy has no TPM, and what
+   the TPM held last is not set aside with a disk, so it may be gone. Ask for a recovery key or a passphrase of theirs, and
+   see that it opens the copy, before you remove anything.
 
 **Nobody wants it, or it is copied.** A machine of an autoscaling group is removed with all of its disks. The command
 lists the ones that only it may have before it asks:
