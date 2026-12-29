@@ -17,8 +17,8 @@ last_reviewed: 2026-12-28
 it does not serve, and which nothing says are elsewhere (`kept_volumes_only_here`).
 
 A runner that lost a disk deletes it once another has all that it published. Here nothing says so, so it keeps the disk
-until a person decides. This follows a restore of the database or of the bucket to an earlier day. A runner that was
-away for longer than a month can have some too, of disks that an earlier release deleted.
+until a person decides. Most often this follows a restore of the database or of the bucket to an earlier day. A runner
+that was away for long can have some with nothing restored: step 2 says which.
 
 ## Impact
 
@@ -39,9 +39,17 @@ in the bucket. **Nothing keeps the runner for them**: a drain, an update or the 
    | `why` | What happened |
    |---|---|
    | the database does not have it, and nobody is known to have deleted it | The bucket has no mark of its delete, and the database has no record of one. The disk was made after the day that the database was restored to. Or it was deleted by a release that kept no record, or after that day, and its runner asked more than a month later. |
-   | ... looking for commit ... in its history | The disk goes on elsewhere, and what it goes on from does not have the last thing this runner published. The bucket was restored to a day before it. |
+   | ... never reaches commit ..., or ... measures ..., and the database anchors ... | The bucket's history of the disk does not have the last thing that this runner published. The bucket was restored to a day before it. |
+   | ... has no history in the bucket ... | The same, to a day before anything of the disk was published. |
+   | ... the HEAD volume ... is granted over ... | The bucket does not have the disk's history whole, as after a restore of a part of it. |
+   | ... is not in the newest 1024 of ... | **Nothing needs to have been restored.** The disk moved at least twice while this runner was away, and more was published in between than the control plane looks through. |
+   | ... no version of ... measures ... | **Nothing needs to have been restored.** The history goes through something that was replaced, which the bucket drops after about a month. |
    | ... does not say which commit it is over | An earlier release moved the disk, and did not record what it went on from. The next time that the disk moves, this ends by itself if nothing is missing. |
-   | its runner cannot read its record of it ... | The record on this runner is damaged. What it had published is not known. |
+   | its runner has no record of what it published of it ... | The record on this runner is lost or damaged, or names nothing that was published, and the bucket does not know that the runner had the disk. The bucket was restored to a day before that. Or, with nothing restored, the runner was away for longer than the month that the bucket keeps this. |
+
+   Was neither the bucket nor the database restored since this runner had the disk? Then the bucket has all that the
+   runner published, and only what it had not published is here alone. Ask whoever has the workspace if something is
+   missing from it. If not, go on with *Nobody wants it* below.
 
    A line where `aside_of` has a value is of a disk that this runner was given again, after the bucket was put back. The
    runner serves what the bucket has of it, and set aside what it had itself. `aside_of` is then the disk that the
@@ -96,5 +104,5 @@ The runner need not stop. Within a minute it deletes the layers that no other di
 ## Escalate
 
 If the disk cannot be copied, leave the runner as it is and open an issue at https://github.com/spin-stack/spin/issues
-with the log line, `ls -R volumes/<volume_id>` and `spin admin versions`. If disks are said to be only on their runner
-and nobody restored anything, that is a defect: open an issue too, and remove nothing.
+with the log line, `ls -R volumes/<volume_id>` and `spin admin versions`. If nobody restored anything, and step 2 does not
+say that this can be so, that is a defect: open an issue too, and remove nothing.

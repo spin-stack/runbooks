@@ -8,7 +8,7 @@ applies_to:
   dashboards: [storage]
 severity: warning
 owner: operator
-last_reviewed: 2026-11-09
+last_reviewed: 2026-12-28
 ---
 
 ## Symptoms
@@ -34,11 +34,14 @@ some of them have may be nowhere else ([disk-only-on-its-runner](disk-only-on-it
    ones freed, by why (`deleted`, `moved`).
    - **Nothing freed for `deleted`** while workspaces are being deleted: deletions are not
      reaching the host.
+   - **Nothing freed for `moved`** after an update: a runner of an earlier release does not say what it had published of
+     a disk, and frees none that moved until it is updated too. Update it.
    - **Freed as usual, kept still climbing**: released volumes nobody takes back - stopped
      workspaces whose disk stays on this host.
 2. Check that deletions finish: the deleted workspaces wait out the installation's trash days,
-   then the `workspace-trash` job erases them. A host frees a deleted volume only where the object
-   store has the mark that the delete left there, and only when the store answers. On
+   then the `workspace-trash` job erases them. A host frees a deleted volume only where the database
+   has its delete on record, or the object store has the mark that it left there, and only when both
+   answer. On
    [Admin → Jobs](/admin/jobs?job=workspace-trash), is the job succeeding?
 3. Check that the host asks: the runner logs when it cannot free a volume.
 
