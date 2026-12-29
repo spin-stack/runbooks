@@ -238,6 +238,10 @@ may have.
   over, and can still be taken back then. [Admin → Storage](/admin/storage) says so of the disk. Where nobody wants it,
   `spin admin storage remove <volume_id> --accept-data-loss` ends it with its workspace.
 
+  **That does not hold for a disk on a runner that joined after that point.** The restored database does not have that
+  runner, so nothing waits for its word, and the workspace is erased with its disk when its days are over. Before that,
+  have the runner join again (*Have to join again*, below) or the workspace undeleted by its owner.
+
   **A runner that joined after that point** is not in the restored database either. Where autoscaling is on, its machine
   is kept (*Machines kept after a restore*, below). An earlier release does not keep it: it may give the machine back as
   soon as the control plane starts, with every disk on it, and `autoscaling_idle_minutes` does not hold it. Before step 2,
@@ -328,13 +332,41 @@ may have.
     spin admin audit --action runner_let_back_in --since 0
     ```
 
-    **Make again each revoke of after that point** that is still meant
-    (`spin admin runner revoke <runner-id>`), whether or not its runner is in that list. The restored
-    database does not have them: ask whoever may have revoked a runner since.
-  - **Have to join again**: the runners that booted, joined or were revoked after that point. **A
-    restore does not undo a revoke.** Restart the machine from its cloud's console. **What runs on it
-    stops.** Its runner joins again as the machine starts; one that was added with a token needs a new
-    token.
+    **The revokes of after that point are made again by themselves**, as the volumes' bucket has them.
+    The audit log says of each that the runner `was revoked after the moment that the database was
+    put back to, and the bucket says so`.
+
+    ```
+    spin admin audit --action runner_revoked --since 0
+    ```
+
+    Once the job `mark-ended-boot-keys` succeeds ([job-failing](job-failing.md)), see that each revoke
+    made since that point is there: ask whoever may have revoked a runner. Make one that is not there
+    again (`spin admin runner revoke <runner-id>`). It may be missing where it was made in the last
+    minute before the database was lost, where the bucket was put back as well, where the database was
+    restored more than once since, or on an earlier release.
+
+    **A restore does not undo a revoke**: not one that was a mistake, and not that of a runner that
+    was registered again since. To have a runner back that you added with a token, register it once
+    more. Any other, as a machine of an autoscaling group, does not join again once it is revoked. See
+    first whether anything on its disks is wanted. Then remove it (`spin admin runner remove <runner-id>`),
+    which ends the machine, and its group starts another when it needs one. Where the installation sizes
+    no fleet, end the machine in its cloud as well. Where the removal is refused for disks that only the
+    runner may have, [disk-only-on-its-runner](disk-only-on-its-runner.md) says how to copy them, and how
+    to remove the runner with them.
+
+    **End the machine of each runner that first joined after that point and was revoked since.** The
+    restored database has no row of it, so there is nothing to revoke: ask whoever may have revoked a
+    runner. See first whether a workspace made since that point is on the machine (*A workspace made
+    after that point*, above), as its disks go with it. Then end it in its cloud, or where it runs.
+
+    **Make new registration tokens.** The restored database has those of that point, whatever became of
+    them since. End each that is open (`spin admin token list`, `spin admin token revoke <token-id>`),
+    and make another for whoever still needs one (`spin admin token create`). A pool's token is
+    re-minted on the control plane's machine ([key-rotation](key-rotation.md)).
+  - **Have to join again**: the runners that booted or joined after that point, and were not revoked.
+    Restart the machine from its cloud's console. **What runs on it stops.** Its runner joins again as
+    the machine starts; one that was added with a token needs a new token.
   - A release that does not know `runner_let_back_in` lets none of them back by itself: each that was
     given a token after that point has to join again. So does a runner whose last token such a release
     gave, one whose last token came less than five minutes after the one in the database, and one

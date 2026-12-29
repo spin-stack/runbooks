@@ -120,9 +120,13 @@ below says what. Nothing breaks at once, but it piles up.
   `controlplane storage delete-volume <volume-id>`, or `spin admin storage remove <volume-id>` where
   the database has no row of it.
 - **`mark-ended-boot-keys`**: writes to the bucket that a revoked runner's key is over, within a minute
-  of the revoke. The revoke itself waits for nothing. A restored database asks the bucket about its
-  runners, so make the job succeed before you restore one ([database-restore](database-restore.md)).
-  Check the object store's permissions.
+  of the revoke. The revoke itself waits for nothing. After each start of the control plane it also
+  asks the bucket, until it answers, about every runner that the database has, and names one that it
+  did not answer for. A restored database has the revokes of after its moment from there, so make the
+  job succeed before you restore one ([database-restore](database-restore.md)).
+  Check the object store's permissions. Where it goes on naming the same runner though the bucket
+  answers, the bucket never heard of that runner's boot: restart its machine, which stops what runs
+  on it, and the runner joins again by a boot that the bucket knows.
 - **`bill`**: reads what the cloud bills the installation, a few times a day. While it fails,
   [Admin → Costs](/admin/costs) shows the last reading. Check the control plane's permission to
   read the bill and the installation's `bill_scope`.
