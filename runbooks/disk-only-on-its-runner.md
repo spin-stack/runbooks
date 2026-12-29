@@ -20,6 +20,10 @@ A runner that lost a disk deletes it once another has all that it published. Her
 until a person decides. Most often this follows a restore of the database or of the bucket to an earlier day. A runner
 that was away for long can have some with nothing restored: step 2 says which.
 
+After a restore of the database, [Admin → Storage](/admin/storage) and `spin admin storage list` have each such disk that
+is no workspace's, also where the bucket has nothing of it: as an orphan where the database does not have the disk, with
+its runner and why it stays. It waits there for a person to give it up (*Nobody wants it*, below).
+
 The owner of a workspace is emailed, and sees in the workspace's history, where one of them was set aside from its disk:
 
 > Workspace `<workspace>` started on an older copy of its disk
@@ -87,7 +91,7 @@ and that page does not keeps nothing** (step 2).
 3. Say whose it is. [Admin → Storage](/admin/storage) lists the disks that are in the bucket, each with its workspace.
    For a line with `aside_of`, look for that one. A disk that the database does not have is listed as an orphan, and
    only its runner and the time of its files say whose it was: ask who worked in that time. One that a runner may have
-   the only copy of is not removed there, and the page says which runner. `spin admin storage remove <volume_id>
+   the only copy of says which runner, and asks before it is removed. `spin admin storage remove <volume_id>
    --accept-data-loss` removes it all the same: **that deletes the disk in the bucket and on its runner.**
 
 ## Fix
@@ -120,7 +124,7 @@ and that page does not keeps nothing** (step 2).
    see that it opens the copy, before you remove anything.
 
 **Nobody wants it, or it is copied.** One disk that no workspace has is removed alone, also where the bucket has nothing
-of it and [Admin → Storage](/admin/storage) does not list it. It asks first, and the runner deletes the disk within a
+of it, there or in [Admin → Storage](/admin/storage). It asks first, and the runner deletes the disk within a
 minute:
 
 ```
