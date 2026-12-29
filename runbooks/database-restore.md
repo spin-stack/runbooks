@@ -225,6 +225,9 @@ may have.
     until then no machine of its own goes. From then on its page in [Admin → Runners](/admin/runners) names each disk
     that only it may have, and an update, the autoscaler and a plain removal leave it
     ([disk-only-on-its-runner](disk-only-on-its-runner.md)).
+  - A later restore changes nothing of this, however long after: what an earlier one lost keeps its runner's machine too.
+    **An earlier release goes by the last restore alone**, and gives back the machine of a disk that the one before lost:
+    if you restore a second time on one, account for those workspaces first.
   - Do not remove or revoke such a runner with `--leave-workspaces` until each of those workspaces is accounted for: that
     gives up every disk on it.
   - A runner of a release that does not say what it keeps is kept too, and its page names *disks that it has not named*.
@@ -296,6 +299,12 @@ may have.
 
      Where the control plane runs in another way, set that variable, or `put_back_to` under
      `database` in its document.
+
+     Where you do not know it to the minute, say an earlier moment and not a later one: what was made between the two
+     is taken for deleted otherwise. **Was the database restored before?** `spin admin audit --action database_put_back
+     --since 0` says when, if you ask before step 1. Then never say a moment from before that, unless the backup is from
+     before it: the control plane takes the two for one restore, and no longer keeps the machines of what the first lost.
+
   4. Start them again. The control plane's journal says `The database was put back to an earlier
      moment, as was declared`.
 
