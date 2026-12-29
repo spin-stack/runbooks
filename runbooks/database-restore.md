@@ -206,7 +206,7 @@ may have.
      ```
 
   5. See to the machines that are kept and to the runners (*Machines kept after a restore* and
-     *Runners after a restore*, below). A revoke is not undone: its runner has to join again.
+     *Runners after a restore*, below). A revoke is not undone.
 
   A disk that was given to a runner after that point may be refused as `lease_lost`
   ([volume-not-served](volume-not-served.md)): the restored database names the runner that had it before, and that
@@ -270,8 +270,8 @@ may have.
 - **A database that your cloud runs** (`database.external`), put back from its backup, from a
   snapshot, to a point in time or from a dump. What is said above of disks, runners and the bucket
   holds here too. The control plane sees such a restore by itself, except where the backup is from
-  a release without the mark, where less than a minute was left out, or where the volumes' bucket
-  was put back with it. Say it in each of these cases, and wherever you do not know: said twice, it
+  a release without the mark, where less than a minute was left out, where the volumes' bucket was
+  put back with it, or where the installation has no such bucket. Say it in each of these cases, and wherever you do not know: said twice, it
   is one restore. Say it **before the control plane starts on the restored database**, since its
   first pass over the machines comes within seconds of that.
 
@@ -320,6 +320,11 @@ may have.
     disks stay until you end it in its cloud.
   - All of them are kept, and the reason says that the volumes' store has not answered: nothing
     was restored that anybody knows of. Make the bucket answer; the list then empties by itself.
+  - All of them are kept, and the reason says that what the bucket has at `control-plane/mark` is not
+    what the control plane writes there. No runner joins with a registration token until it is mended.
+    If the database was put back, say so first (*A database that your cloud runs*, above). Then delete
+    that object from the volumes' bucket: the control plane makes it anew within a minute, and the
+    list empties.
 
 - **Runners after a restore.** What runs on them goes on. The restored database does not know what
   token a runner was given after that point.
@@ -360,10 +365,21 @@ may have.
     runner. See first whether a workspace made since that point is on the machine (*A workspace made
     after that point*, above), as its disks go with it. Then end it in its cloud, or where it runs.
 
-    **Make new registration tokens.** The restored database has those of that point, whatever became of
-    them since. End each that is open (`spin admin token list`, `spin admin token revoke <token-id>`),
-    and make another for whoever still needs one (`spin admin token create`). A pool's token is
-    re-minted on the control plane's machine ([key-rotation](key-rotation.md)).
+    **Make new registration tokens**, after the restore is declared where it has to be (*A database
+    that your cloud runs*, above), as that ends every token that is open then. The restored database
+    has those of that point, whatever became of them since, so each that was open ended as the control
+    plane recorded the restore. So it is after a failover to a copy of the database that lacked its
+    last minute. `spin admin health` names them. Make another for whoever still needs one
+    (`spin admin token create`), and take the old one off that list
+    (`spin admin token revoke <token-id>`). A pool's token is re-minted on the control plane's machine
+    ([key-rotation](key-rotation.md)): until then none of the pool's new machines joins.
+
+    ```
+    spin admin audit --action database_put_back --since 0
+    ```
+
+    That says when it was recorded, and how many tokens ended. Where it says nothing of this restore,
+    or on an earlier release, no token ended: end each that is open yourself (`spin admin token list`).
   - **Have to join again**: the runners that booted or joined after that point, and were not revoked.
     Restart the machine from its cloud's console. **What runs on it stops.** Its runner joins again as
     the machine starts; one that was added with a token needs a new token.
