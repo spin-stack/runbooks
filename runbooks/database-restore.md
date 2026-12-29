@@ -8,7 +8,7 @@ applies_to:
   dashboards: [spin-db-performance]
 severity: info
 owner: operator
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-29
 ---
 
 ## Symptoms
@@ -220,8 +220,13 @@ may have.
   - Remove nothing that the storage page or `spin admin storage list` calls an orphan. That deletes the disk in the
     bucket and on its runner.
   - Drain, replace and remove no runner until each of those workspaces is accounted for. Where autoscaling is on, an
-    idle runner is given back by itself after an hour or so: raise *Give back an idle runner after (minutes)* in the
-    installation's settings (`autoscaling_idle_minutes`) as soon as the control plane is up.
+    idle runner is given back by itself after an hour or so: as soon as the control plane is up, raise *Give back an
+    idle runner after (minutes)* and *Give back a cordoned runner after (minutes)* in the installation's settings
+    (`autoscaling_idle_minutes`, `autoscaling_cordon_minutes`).
+  - **Neither setting holds every runner.** One of an earlier release than the control plane's, or of a kind that the
+    restored database does not have, is given back as soon as it holds nothing that the database knows of, five minutes
+    after the control plane started at the earliest. If a workspace made since the point is on one of those, do not
+    restore: note which ones, and escalate.
 
   **A runner that joined after that point** is not in the restored database either. Where autoscaling is on, its machine
   is kept (*Machines kept after a restore*, below). An earlier release does not keep it: it may give the machine back as
@@ -286,11 +291,17 @@ may have.
 - **Machines kept after a restore.** `spin admin health` names each, and so does
   [Admin → Runners](/admin/runners) under *Machines kept for their disks*, with when it was started
   and when its runner was last heard.
-  - Its runner is back by itself: it leaves the list within five minutes of the restore. Nothing
-    to do.
-  - Its runner does not come back: restart the machine from its cloud's console. **What runs on it
-    stops.** Its runner joins again as the machine starts. This is read from how a machine starts,
-    and was not tried after a restore: try one machine first.
+  - Its runner is back by itself: it leaves the list within five minutes of the restore, and is
+    given back as any other from then on. A workspace made since the point may be on it all the same
+    (*A workspace made after that point*, above).
+  - Its runner does not come back: a restart of the machine from its cloud's console has it join
+    again. **What runs on it stops, and the machine is kept no longer**: it is given back as any
+    other, with a disk that no row says. So see first whether a workspace made since the point may
+    be on it. If one may, leave the machine as it is, and escalate. That the runner joins is read
+    from how a machine starts, and was not tried after a restore: try one machine first.
+  - The reason says that its runner is revoked for a root shell: a shell that ends takes the
+    runner's credentials, whatever the database knows of its disks, and no restart brings it back.
+    The machine is kept until somebody removes it.
   - Nobody needs what may be on its disks: `spin admin runner remove <runner-id>`, or with the
     machine's id (`i-…`) where no runner is registered from it. Its disks go with it.
   - All of them are kept, and the reason says that the volumes' store has not answered: nothing
