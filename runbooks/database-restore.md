@@ -46,6 +46,12 @@ How it works, so the logs make sense:
   to a time, a place in the WAL or a chosen base backup (`spin-database restore`, below). It
   replays to that point and starts a new history there: the writes after it are left out, and
   every later restore follows the new history.
+- **What a restored database does not know.** Runners that joined after the point have no row in
+  it, a disk made since is in none, and every runner reads as silent since the point. The control
+  plane therefore gives back no machine of an autoscaling group that was started before the
+  restore was noticed, until its runner is heard again or an administrator removes it. It sees a
+  restore by itself where more than a minute of writes was left out, by a mark that it keeps in
+  the database and in the volumes' bucket. `spin-database restore` tells it of every one.
 
 ## Impact
 
@@ -54,6 +60,10 @@ dashboard are down. Running workspaces keep running. A restore after a machine d
 that machine wrote and had not archived: at most about five minutes of writes, the archive's
 timeout. A restore to a point loses every write after that point, the bad one and every good one
 since: pick the latest point before the bad write.
+
+After a restore to a point the machines of the autoscaling groups are kept, and paid for, as said
+above. Those of runners not heard again take no work, and count among the most runners their kind
+may have.
 
 ## Diagnose
 
@@ -168,10 +178,12 @@ since: pick the latest point before the bad write.
 
   1. Find when the bad write happened (the audit log, the control plane's journal) and pick a
      time just before it, in UTC: `2026-11-12T09:30:00Z`.
-  2. Stop the control plane and the database. Stopping the database archives its last segment;
-     its log says `stopped with everything it wrote archived`.
+  2. Stop the watch first, which would start the others again within a minute, then the control
+     plane and the database. Stopping the database archives its last segment; its log says
+     `stopped with everything it wrote archived`.
 
      ```
+     sudo systemctl stop spin-controlplane-watch.service
      sudo systemctl stop spin-controlplane.service spin-postgres.service
      ```
 
@@ -190,7 +202,10 @@ since: pick the latest point before the bad write.
 
      ```
      sudo systemctl start spin-postgres.service spin-controlplane.service
+     sudo systemctl start spin-controlplane-watch.service
      ```
+
+  5. See to the machines that are kept (*Machines kept after a restore*, below).
 
   A disk that was given to a runner after that point may be refused as `lease_lost`
   ([volume-not-served](volume-not-served.md)): the restored database names the runner that had it before, and that
@@ -209,9 +224,10 @@ since: pick the latest point before the bad write.
     installation's settings (`autoscaling_idle_minutes`) as soon as the control plane is up.
 
   **A runner that joined after that point** is not in the restored database either. Where autoscaling is on, its machine
-  counts as one that no runner ever joined from. It may be given back as soon as the control plane starts, with every disk
-  on it, and `autoscaling_idle_minutes` does not hold it. Before step 2, compare when each runner joined with the point.
-  If a runner joined after it, do not restore: note which ones, and escalate.
+  is kept (*Machines kept after a restore*, below). An earlier release does not keep it: it may give the machine back as
+  soon as the control plane starts, with every disk on it, and `autoscaling_idle_minutes` does not hold it. Before step 2,
+  see that `spin-controlplane serve --help` names `SPIN_CP_DATABASE_PUT_BACK_TO`. If it does not, compare when each runner
+  joined with the point. If a runner joined after it, do not restore: note which ones, and escalate.
 
   This procedure puts back the database alone, and **leaves the installation's bucket as it is**. Do not put the bucket
   back to an older day beside it: what was published since is then on the runners alone. They keep it, and say so
@@ -232,12 +248,61 @@ since: pick the latest point before the bad write.
     `--to` to replay to the end.
   - `holds no complete base backup <id>`: copy the id from `spin-database bases`.
 
+- **A database that your cloud runs** (`database.external`), put back from its backup, from a
+  snapshot, to a point in time or from a dump. What is said above of disks, runners and the bucket
+  holds here too. The control plane sees such a restore by itself, except where the backup is from
+  a release without the mark, where less than a minute was left out, or where the volumes' bucket
+  was put back with it. Say it in each of these cases, and wherever you do not know: said twice, it
+  is one restore. Say it **before the control plane starts on the restored database**, since its
+  first pass over the machines comes within seconds of that.
+
+  1. On the control plane's machine, stop the watch and the control plane:
+
+     ```
+     sudo systemctl stop spin-controlplane-watch.service
+     sudo systemctl stop spin-controlplane.service
+     ```
+
+  2. Put the database back, and wait until it takes connections.
+  3. Give the control plane the moment the database is at now, in UTC. `/run` is emptied when the
+     machine starts again, and by then the database has it.
+
+     ```
+     sudo mkdir -p /run/systemd/system/spin-controlplane.service.d
+     printf '[Service]\nEnvironment=SPIN_CP_DATABASE_PUT_BACK_TO=2026-11-12T09:30:00Z\n' |
+       sudo tee /run/systemd/system/spin-controlplane.service.d/put-back.conf
+     sudo systemctl daemon-reload
+     ```
+
+     Where the control plane runs in another way, set that variable, or `put_back_to` under
+     `database` in its document.
+  4. Start them again. The control plane's journal says `The database was put back to an earlier
+     moment, as was declared`.
+
+     ```
+     sudo systemctl start spin-controlplane.service spin-controlplane-watch.service
+     ```
+
+- **Machines kept after a restore.** `spin admin health` names each, and so does
+  [Admin → Runners](/admin/runners) under *Machines kept for their disks*, with when it was started
+  and when its runner was last heard.
+  - Its runner is back by itself: it leaves the list within five minutes of the restore. Nothing
+    to do.
+  - Its runner does not come back: restart the machine from its cloud's console. **What runs on it
+    stops.** Its runner joins again as the machine starts. This is read from how a machine starts,
+    and was not tried after a restore: try one machine first.
+  - Nobody needs what may be on its disks: `spin admin runner remove <runner-id>`, or with the
+    machine's id (`i-…`) where no runner is registered from it. Its disks go with it.
+  - All of them are kept, and the reason says that the volumes' store has not answered: nothing
+    was restored that anybody knows of. Make the bucket answer; the list then empties by itself.
+
 ## Verify
 
 `spin admin health` shows the database and its archive ok and exits 0, the dashboard loads, and
 *Since the last archived WAL* on the database dashboard is under five minutes. After a restore to
 a point, what the bad write changed is back as it was, and `spin-database bases` lists a new base
-backup, on a timeline one higher, taken once the restored database let people in.
+backup, on a timeline one higher, taken once the restored database let people in. No machine is
+listed as kept for its disks, on [Admin → Runners](/admin/runners), that you did not mean to keep.
 
 ## Escalate
 
