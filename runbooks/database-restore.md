@@ -251,8 +251,9 @@ may have.
   This procedure puts back the database alone, and **leaves the installation's bucket as it is**. Do not put the bucket
   back to an older day beside it: what was published since is then on the runners alone. They keep it, and say so
   ([disk-only-on-its-runner](disk-only-on-its-runner.md)), but no command puts it back into a workspace. Where the bucket
-  was put back by deleting what is newer, a disk made since looks deleted, and its runner removes it within seconds. If
-  both were put back already, do not start the control plane. Stop the runners first, and escalate.
+  was put back by deleting what is newer, a disk made since looks deleted. Its runner keeps it all the same. **An earlier
+  release has the runner remove it within seconds**: if both were put back already, do not start its control plane. Stop
+  the runners first, and escalate.
 
   What a restore refuses, and what to do instead:
   - `the database is serving: on this machine`: step 2 was skipped; stop the database first.

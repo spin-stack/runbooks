@@ -24,12 +24,13 @@ After a restore of the database, [Admin → Storage](/admin/storage) and `spin a
 is no workspace's, also where the bucket has nothing of it: as an orphan where the database does not have the disk, with
 its runner and why it stays. It waits there for a person to give it up (*Nobody wants it*, below).
 
-The owner of a workspace is emailed, and sees in the workspace's history, where one of them was set aside from its disk:
+The owner of a workspace is emailed where one of them was set aside from its disk, and the workspace's history says it:
 
 > Workspace `<workspace>` started on an older copy of its disk
 
-with the time up to which its disk was saved, where that is known. They were told to see what is missing and to ask an
-administrator. That is once for each disk set aside, and comes before the alert.
+or *may have started*, where nobody can tell whether the runner has more than the bucket. It comes with the time up to
+which its disk was saved, where that is known. They were told to look for what is missing and to ask an administrator.
+That is once for each disk set aside, and comes before the alert.
 
 ## Impact
 
@@ -59,8 +60,9 @@ and that page does not keeps nothing** (step 2).
 
    After a restore the last of these lines can come an hour later: look again then, before you give any runner back.
 
-   A disk that the bucket is known to lack a part of keeps its runner always. Of any other nobody can tell, and it keeps
-   its runner only once the database was restored to an earlier time. The runner's page has the ones that keep it.
+   A disk that the bucket is known to lack a part of keeps its runner always, and so does one that was set aside. Of any
+   other nobody can tell, and it keeps its runner only once the database was restored to an earlier time. The runner's
+   page has the ones that keep it.
    **Was the bucket alone put back?** Nothing records that. A runner that is away then is not kept for what only it has,
    until it is heard again and says so.
 
@@ -72,7 +74,7 @@ and that page does not keeps nothing** (step 2).
    | ... the HEAD volume ... is granted over ... | The bucket does not have the disk's history whole, as after a restore of a part of it. |
    | ... was granted over sequence ..., and its signed history reaches ..., or ... HEAD was written by a host it was not granted to | The bucket has the grant of the disk and not the history that it went on from, or a history that is not of that grant. A part of it was restored, or the whole to a day before. |
    | ... two signed HEADs ... | The bucket was restored in its place, and the disk was published to again since. The bucket does not say which of the two is the disk's history. |
-   | ... is not in the newest 1024 of ... | **Nothing needs to have been restored.** The disk moved at least twice while this runner was away, and more was published in between than the control plane looks through. |
+   | ... is not in the newest 1024 of ... | **Nothing needs to have been restored.** The disk moved at least twice while this runner was away, and more was published in between than the control plane looks through. This does not end by itself. |
    | ... no version of ... measures ... | **Nothing needs to have been restored.** The history goes through something that was replaced, which the bucket drops after about a month. |
    | ... does not say which commit it is over | An earlier release moved the disk, and did not record what it went on from. The next time that the disk moves, this ends by itself if nothing is missing. |
    | its runner has no record of what it published of it ... | The record on this runner is lost or damaged, or names nothing that was published, and the bucket does not know that the runner had the disk. The bucket was restored to a day before that. Or, with nothing restored, the runner was away for longer than the month that the bucket keeps this. |
@@ -83,10 +85,12 @@ and that page does not keeps nothing** (step 2).
 
    A line where `aside_of` has a value is of a disk that this runner was given again, after the bucket was put back. The
    runner serves what the bucket has of it, and set aside what it had itself. `aside_of` is then the disk that the
-   workspace has, which runs without what is only here, and `volume_id` is the name of what was set aside: copy it out,
-   and remove it, by that one. Its `why` begins with "it was set aside as its runner was granted volume ... again", and
+   workspace has, which runs without what is only here, and `volume_id` is the name of what was set aside: copy it out
+   by that one. Its `why` begins with "it was set aside as its runner was granted volume ... again", and
    what follows is in the table. On the runner's page it is `disk <volume_id> (<workspace>, set aside)`.
-   **Deleting the workspace deletes what was set aside of its disk too**, on whichever runner it is.
+   **Deleting the workspace deletes what was set aside of its disk too**, on whichever runner it is. While the workspace
+   goes on, no command gives up that alone: `spin admin storage remove` finds no volume of that name. It goes with its
+   runner's machine, or on a machine of your own with its directory (*Nobody wants it*, below).
 
 3. Say whose it is. [Admin → Storage](/admin/storage) lists the disks that are in the bucket, each with its workspace.
    For a line with `aside_of`, look for that one. A disk that the database does not have is listed as an orphan, and
@@ -165,8 +169,10 @@ The runner need not stop. Within a minute it deletes the layers that no other di
 `kept_volumes_only_here` is 0 for that runner on the storage dashboard
 ([Admin → Metrics](/admin/metrics?dashboard=storage)), and the alert resolves. After a restore, take 0 for the
 answer only an hour later: until then a disk can still count as what was found of it before. Where the bucket has what it
-lacked again, the count is 0 an hour and a quarter later at the latest. Then put *Give back an
-idle runner after (minutes)* back to what it was.
+lacked again, the count is 0 an hour and a quarter later at the latest. A disk whose runner has no record of what it
+published of it is looked at again only once the control plane starts, or the disk moves.
+
+Then put *Give back an idle runner after (minutes)* back to what it was.
 
 ## Escalate
 
