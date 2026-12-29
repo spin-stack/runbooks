@@ -36,12 +36,15 @@ in the bucket. **Nothing keeps the runner for them**: a drain, an update or the 
    spin admin logs 'service_name:spin-runner AND body.message:"may have the only copy"' --since 168h
    ```
 
+   After a restore the last of these lines can come an hour later: look again then, before you give any runner back.
+
    | `why` | What happened |
    |---|---|
    | the database does not have it, and nobody is known to have deleted it | The bucket has no mark of its delete, and the database has no record of one. The disk was made after the day that the database was restored to. Or it was deleted by a release that kept no record, or after that day, and its runner asked more than a month later. |
    | ... never reaches commit ..., or ... measures ..., and the database anchors ... | The bucket's history of the disk does not have the last thing that this runner published. The bucket was restored to a day before it. |
    | ... has no history in the bucket ... | The same, to a day before anything of the disk was published. |
    | ... the HEAD volume ... is granted over ... | The bucket does not have the disk's history whole, as after a restore of a part of it. |
+   | ... two signed HEADs ... | The bucket was restored in its place, and the disk was published to again since. The bucket does not say which of the two is the disk's history. |
    | ... is not in the newest 1024 of ... | **Nothing needs to have been restored.** The disk moved at least twice while this runner was away, and more was published in between than the control plane looks through. |
    | ... no version of ... measures ... | **Nothing needs to have been restored.** The history goes through something that was replaced, which the bucket drops after about a month. |
    | ... does not say which commit it is over | An earlier release moved the disk, and did not record what it went on from. The next time that the disk moves, this ends by itself if nothing is missing. |
@@ -98,8 +101,9 @@ The runner need not stop. Within a minute it deletes the layers that no other di
 ## Verify
 
 `kept_volumes_only_here` is 0 for that runner on the storage dashboard
-([Admin → Metrics](/admin/metrics?dashboard=storage)), and the alert resolves. Then put *Give back an idle runner after
-(minutes)* back to what it was.
+([Admin → Metrics](/admin/metrics?dashboard=storage)), and the alert resolves. After a restore, take 0 for the
+answer only an hour later: until then a disk can still count as what was found of it before. Then put *Give back an
+idle runner after (minutes)* back to what it was.
 
 ## Escalate
 
