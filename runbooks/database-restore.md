@@ -218,16 +218,25 @@ may have.
   the workspace back to its owner. Its disk stays: what it had published is in the bucket, and what it had not is on
   its runner alone. Before anybody removes anything:
   - Note what was made since the point (the audit log from before the restore, or its owners), and what of it matters.
-  - Remove nothing that the storage page or `spin admin storage list` calls an orphan. That deletes the disk in the
-    bucket and on its runner.
-  - Drain, replace and remove no runner until each of those workspaces is accounted for. Where autoscaling is on, an
-    idle runner is given back by itself after an hour or so: as soon as the control plane is up, raise *Give back an
-    idle runner after (minutes)* and *Give back a cordoned runner after (minutes)* in the installation's settings
-    (`autoscaling_idle_minutes`, `autoscaling_cordon_minutes`).
-  - **Neither setting holds every runner.** One of an earlier release than the control plane's, or of a kind that the
-    restored database does not have, is given back as soon as it holds nothing that the database knows of, five minutes
-    after the control plane started at the earliest. If a workspace made since the point is on one of those, do not
-    restore: note which ones, and escalate.
+  - Remove nothing that the storage page or `spin admin storage list` calls an orphan with `--accept-data-loss`. That
+    deletes the disk in the bucket and on its runner. Without it a removal is refused, until every runner has said what
+    it keeps since the restore, and after that where one has the disk.
+  - Its runner's machine is kept. A runner that is heard after a restore says all that it keeps, within minutes, and
+    until then no machine of its own goes. From then on its page in [Admin → Runners](/admin/runners) names each disk
+    that only it may have, and an update, the autoscaler and a plain removal leave it
+    ([disk-only-on-its-runner](disk-only-on-its-runner.md)).
+  - Do not remove or revoke such a runner with `--leave-workspaces` until each of those workspaces is accounted for: that
+    gives up every disk on it.
+  - A runner of a release that does not say what it keeps is kept too, and its page names *disks that it has not named*.
+    No update replaces it, and the autoscaler does not give it back. Remove it by hand once nothing on it is wanted.
+  - A runner that you registered with a token, and whose machine is gone, never says what it keeps. Until
+    `spin admin runner revoke <runner-id> --leave-workspaces`, which gives that up, each removal of an orphan waits for it.
+
+  **A workspace that was in the trash at that point** is there again, though its owner may have taken it back since and
+  worked on. Look there first: ask the owners to run `spin workspace trash`, and `spin workspace undelete <workspace>`
+  for each that they still use. Where a runner may have the only copy of its disk, it is not erased when its days are
+  over, and can still be taken back then. [Admin → Storage](/admin/storage) says so of the disk. Where nobody wants it,
+  `spin admin storage remove <volume_id> --accept-data-loss` ends it with its workspace.
 
   **A runner that joined after that point** is not in the restored database either. Where autoscaling is on, its machine
   is kept (*Machines kept after a restore*, below). An earlier release does not keep it: it may give the machine back as
@@ -292,19 +301,19 @@ may have.
 - **Machines kept after a restore.** `spin admin health` names each, and so does
   [Admin → Runners](/admin/runners) under *Machines kept for their disks*, with when it was started
   and when its runner was last heard.
-  - Its runner is back by itself: it leaves the list within five minutes of the restore, and is
-    given back as any other from then on. A workspace made since the point may be on it all the same
+  - Its runner is back by itself: it leaves the list within five minutes of the restore. A workspace
+    made since the point may be on it all the same, and it is kept for that disk once it says so
     (*A workspace made after that point*, above).
   - Its runner does not come back: a restart of the machine from its cloud's console has it join
-    again. **What runs on it stops, and the machine is kept no longer**: it is given back as any
-    other, with a disk that no row says. So see first whether a workspace made since the point may
-    be on it. If one may, leave the machine as it is, and escalate. That the runner joins is read
-    from how a machine starts, and was not tried after a restore: try one machine first.
-  - The reason says that its runner is revoked for a root shell: a shell that ends takes the
-    runner's credentials, whatever the database knows of its disks, and no restart brings it back.
-    The machine is kept until somebody removes it.
+    again. **What runs on it stops.** From then on the machine is kept only for the disks that its
+    runner says it has. That the runner joins is read from how a machine starts, and was not tried
+    after a restore: try one machine first.
+  - The reason says that its runner is revoked: no restart brings it back, and a revoke gives up
+    nothing that is on its disks. The machine is kept until somebody removes it.
   - Nobody needs what may be on its disks: `spin admin runner remove <runner-id>`, or with the
-    machine's id (`i-…`) where no runner is registered from it. Its disks go with it.
+    machine's id (`i-…`) where no runner is registered from it. Its disks go with it. Where the
+    installation sizes no fleet, Remove only takes the runner off the list: the machine and its
+    disks stay until you end it in its cloud.
   - All of them are kept, and the reason says that the volumes' store has not answered: nothing
     was restored that anybody knows of. Make the bucket answer; the list then empties by itself.
 

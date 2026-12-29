@@ -27,7 +27,9 @@ A root shell is for a while, with a reason, and costs the runner:
   under Object Lock.
 - Once the shell ends (its minutes are up, or it is closed) the runner is **retired**: revoked,
   and its machine given back to its group, which terminates it and is asked for one less; the autoscaler starts another when the fleet
-  needs the room. A runner someone had root on runs no workspace again.
+  needs the room. A runner someone had root on runs no workspace again. Its machine stays, revoked, while
+  it may have the only copy of a disk ([disk-only-on-its-runner](disk-only-on-its-runner.md)): its page
+  names each, until an administrator removes it.
 
 A shell is for seeing why. To replace a runner without looking at it, no shell is needed:
 `spin admin runner drain <runner-id>`, then `spin admin runner remove <runner-id>`.
@@ -92,7 +94,8 @@ Settings, the CLI or the configuration file; only the admin API takes them ([spi
 ## Verify
 
 `spin admin shell list` shows the shell `ended`, with RETIRED `true`. The runner is gone from
-[Admin → Runners](/admin/runners) or revoked, and its group no longer lists its machine.
+[Admin → Runners](/admin/runners) or revoked, and its group no longer lists its machine, unless its
+page names a disk that keeps it.
 [Admin → Audit](/admin/audit) has `host_shell_requested`,
 `host_shell_approved`, `host_shell_session_opened` and `host_shell_session_ended`.
 

@@ -23,12 +23,18 @@ that was away for long can have some with nothing restored: step 2 says which.
 ## Impact
 
 Nothing is lost while that runner's machine is there. With the machine goes what was written to those disks and is not
-in the bucket. **Nothing keeps the runner for them**: a drain, an update or the autoscaler can take it.
+in the bucket. The control plane keeps the machine for each disk that the runner's page in
+[Admin → Runners](/admin/runners) names under *A disk that only this runner may have*: an update, the autoscaler and a
+plain removal leave it, and it is paid for. It stays so once the runner is silent or revoked. **A disk that the log names
+and that page does not keeps nothing** (step 2).
 
 ## Diagnose
 
-1. First, keep the runner. Drain, replace and remove no runner until each disk is accounted for. Where autoscaling is
-   on, raise *Give back an idle runner after (minutes)* in [Admin → Settings](/admin/settings).
+1. First, keep the runner. Do not remove or revoke it with `--leave-workspaces` until each disk is accounted for: that
+   gives up all the disks that only it may have. One alone is given up by `spin admin storage remove <volume_id>
+   --accept-data-loss`, and by whoever erases its workspace, or deletes it and lets its days in the trash run out. If a
+   disk in the log is not on the runner's page, nothing holds the machine for it: remove and replace no runner, and where
+   autoscaling is on, raise *Give back an idle runner after (minutes)* in [Admin → Settings](/admin/settings).
 2. Each disk is one line of the runner's log, with its `volume_id` and `why`. It is written when the disk is first found
    to be so, and again when the runner starts:
 
@@ -38,12 +44,18 @@ in the bucket. **Nothing keeps the runner for them**: a drain, an update or the 
 
    After a restore the last of these lines can come an hour later: look again then, before you give any runner back.
 
+   A disk that the bucket is known to lack a part of keeps its runner always. Of any other nobody can tell, and it keeps
+   its runner only once the database was restored to an earlier time. The runner's page has the ones that keep it.
+   **Was the bucket alone put back?** Nothing records that. A runner that is away then is not kept for what only it has,
+   until it is heard again and says so.
+
    | `why` | What happened |
    |---|---|
    | the database does not have it, and nobody is known to have deleted it | The bucket has no mark of its delete, and the database has no record of one. The disk was made after the day that the database was restored to. Or it was deleted by a release that kept no record, or after that day, and its runner asked more than a month later. |
-   | ... never reaches commit ..., or ... measures ..., and the database anchors ... | The bucket's history of the disk does not have the last thing that this runner published. The bucket was restored to a day before it. |
+   | ... never reaches commit ..., or ... measures ..., and the database anchors ... | The bucket's history of the disk does not have the last thing that this runner published. The bucket was restored to a day before it. Or, with nothing restored, the runner's program ended while it merged what it had published of a suspended disk into one: the bucket has all of it, under a name that the runner does not know. |
    | ... has no history in the bucket ... | The same, to a day before anything of the disk was published. |
    | ... the HEAD volume ... is granted over ... | The bucket does not have the disk's history whole, as after a restore of a part of it. |
+   | ... was granted over sequence ..., and its signed history reaches ..., or ... HEAD was written by a host it was not granted to | The bucket has the grant of the disk and not the history that it went on from, or a history that is not of that grant. A part of it was restored, or the whole to a day before. |
    | ... two signed HEADs ... | The bucket was restored in its place, and the disk was published to again since. The bucket does not say which of the two is the disk's history. |
    | ... is not in the newest 1024 of ... | **Nothing needs to have been restored.** The disk moved at least twice while this runner was away, and more was published in between than the control plane looks through. |
    | ... no version of ... measures ... | **Nothing needs to have been restored.** The history goes through something that was replaced, which the bucket drops after about a month. |
@@ -60,17 +72,19 @@ in the bucket. **Nothing keeps the runner for them**: a drain, an update or the 
    and remove it, by that one.
 
 3. Say whose it is. [Admin → Storage](/admin/storage) lists the disks that are in the bucket, each with its workspace.
-   For a line with `aside_of`, look for that one. A disk that the database does not have is listed as an orphan, and only
-   its runner and the time of its files say whose it was: ask who worked in that time. **Remove no orphan there**: that
-   deletes the disk in the bucket and on its runner.
+   For a line with `aside_of`, look for that one. A disk that the database does not have is listed as an orphan, and
+   only its runner and the time of its files say whose it was: ask who worked in that time. One that a runner may have
+   the only copy of is not removed there, and the page says which runner. `spin admin storage remove <volume_id>
+   --accept-data-loss` removes it all the same: **that deletes the disk in the bucket and on its runner.**
 
 ## Fix
 
 **Somebody wants what is on it.** Copy it out of the runner. The runner goes on serving its other workspaces meanwhile.
 
 1. Get a root shell with `--incident`, so that its workspaces stay ([host-shell](host-shell.md)). **Once that shell ends,
-   the runner is retired and its machine goes, with every disk that it keeps.** Do this for all of them in one shell. On
-   a machine of your own, log in to it as usual: nothing is retired.
+   the runner is revoked, and nobody gets another shell on it.** Do this for all of them in one shell. Its machine stays
+   for each disk that its page names, until somebody removes it. If its page names none, the machine goes with every
+   disk on it. On a machine of your own, log in to it as usual: nothing is revoked.
 2. As root, with the `volume_id` of step 2 above:
 
    ```
@@ -88,8 +102,27 @@ in the bucket. **Nothing keeps the runner for them**: a drain, an update or the 
 4. Open the copy on a Linux machine with `qemu-nbd --read-only`, and give its owner the files. There is no command that
    puts a disk back into a workspace.
 
-**Nobody wants it, or it is copied.** With a root shell, closing it ends the disk with the machine. On a machine of your
-own, as root, remove the directory of that one volume, and nothing else:
+**Nobody wants it, or it is copied.** A machine of an autoscaling group is removed with all of its disks. The command
+lists the ones that only it may have before it asks:
+
+```
+spin admin runner remove <runner-id> --taken --leave-workspaces
+```
+
+If it is refused since the runner may have the only copy of others too, the runner said more of them in between. Run it
+again: it lists them all.
+
+**The machine of a runner that you registered with a token is gone**, or is to join no more. Revoke the runner. The
+command lists what it may have before it asks, and does so too where the runner was revoked before:
+
+```
+spin admin runner revoke <runner-id> --leave-workspaces
+```
+
+Until then the control plane goes on waiting for it. After a restore, that has every removal of an orphan refused
+without `--accept-data-loss`.
+
+On a machine of your own that stays, as root, remove the directory of that one volume, and nothing else:
 
 ```
 rm -r /var/lib/spin-agent/volumes/volumes/<volume_id>
@@ -102,7 +135,8 @@ The runner need not stop. Within a minute it deletes the layers that no other di
 
 `kept_volumes_only_here` is 0 for that runner on the storage dashboard
 ([Admin → Metrics](/admin/metrics?dashboard=storage)), and the alert resolves. After a restore, take 0 for the
-answer only an hour later: until then a disk can still count as what was found of it before. Then put *Give back an
+answer only an hour later: until then a disk can still count as what was found of it before. Where the bucket has what it
+lacked again, the count is 0 an hour and a quarter later at the latest. Then put *Give back an
 idle runner after (minutes)* back to what it was.
 
 ## Escalate
