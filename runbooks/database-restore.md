@@ -214,6 +214,29 @@ may have.
   choose the old runner or a third one: then the workspace starts from the last commit in the store, and what the
   runner that had the disk last had not published is given up.
 
+  **In the first ten minutes** after the restore was seen or declared, a disk that was given to a runner after that point
+  is given to no other, until that runner has said what it has. A start, a recovery and `controlplane storage
+  attach-volume` are refused meanwhile:
+  - `a runner that had the workspace's disk after that backup has not come back yet`: start the workspace once that
+    runner is back.
+  - `a backup that does not have the runner with the workspace's disk`: that runner joined after the point. Have it join
+    again (*Have to join again*, below), and start the workspace after that.
+
+  **After those ten minutes nothing waits.** The next start takes the last copy in the bucket, a workspace that waits for
+  room starts by itself, and what that runner had not published is given up. If the runner cannot be back by then, hold
+  the workspace before they pass, and tell its owner why. No command lists such workspaces: a refused start tells of one.
+
+  ```
+  spin admin workspace stop <workspace-id> --reason "<why>"
+  spin workspace quarantine <workspace-id> --reason "<why>"
+  ```
+
+  The first is only for one that waits for room, which cannot be held as it is. **Have both done within the ten minutes.**
+  Between the two the workspace is only stopped: it does not start by itself, and a start that somebody asks for is
+  refused while the ten minutes run, but not after them. Once that runner has reported, or is known to be gone for good,
+  `spin workspace unquarantine <workspace-id>` releases it, stopped, and its owner starts it. If the runner is back, that
+  start waits until it has published what it had, and goes on by itself.
+
   **A workspace made after that point** is not in the restored database. Its machine is stopped, and no command gives
   the workspace back to its owner. Its disk stays: what it had published is in the bucket, and what it had not is on
   its runner alone. Before anybody removes anything:
@@ -276,7 +299,8 @@ may have.
   holds here too. The control plane sees such a restore by itself, except where the backup is from
   a release without the mark, where less than a minute was left out, where the volumes' bucket was
   put back with it, or where the installation has no such bucket. Say it in each of these cases, and wherever you do not know: said twice, it
-  is one restore. Say it **before the control plane starts on the restored database**, since its
+  is one restore. **Where the database was restored once before and this time is not said**, a runner may be told that a
+  disk is deleted which was brought back since, and erase the only copy. Say it **before the control plane starts on the restored database**, since its
   first pass over the machines comes within seconds of that.
 
   1. On the control plane's machine, stop the watch and the control plane:
