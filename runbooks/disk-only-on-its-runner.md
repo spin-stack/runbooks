@@ -38,10 +38,14 @@ and that page does not keeps nothing** (step 2).
 ## Diagnose
 
 1. First, keep the runner. Do not remove or revoke it with `--leave-workspaces` until each disk is accounted for: that
-   gives up all the disks that only it may have. One alone is given up by `spin admin storage remove <volume_id>
-   --accept-data-loss`, and by whoever erases its workspace, or deletes it and lets its days in the trash run out. If a
-   disk in the log is not on the runner's page, nothing holds the machine for it: remove and replace no runner, and where
-   autoscaling is on, raise *Give back an idle runner after (minutes)* in [Admin → Settings](/admin/settings).
+   gives up all the disks that only it may have. One alone is given up too:
+   - A workspace's disk, and what was set aside of it, by whoever erases the workspace, or deletes it and lets its days in
+     the trash run out. Those days do not end a disk whose workspace was in the trash already when the database was put
+     back ([database-restore](database-restore.md)).
+   - A disk that no workspace has, by `spin admin storage remove <volume_id> --accept-data-loss`.
+
+   If a disk in the log is not on the runner's page, nothing holds the machine for it: remove and replace no runner, and
+   where autoscaling is on, raise *Give back an idle runner after (minutes)* in [Admin → Settings](/admin/settings).
 2. Each disk is one line of the runner's log, with its `volume_id` and `why`. It is written when the disk is first found
    to be so, and again when the runner starts:
 
