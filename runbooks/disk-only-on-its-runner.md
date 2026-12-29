@@ -69,6 +69,7 @@ and that page does not keeps nothing** (step 2).
    | `why` | What happened |
    |---|---|
    | the database does not have it, and nobody is known to have deleted it | The database has no record of its delete. The disk was made after the day that the database was restored to, and may have been deleted since. The bucket does not tell the two apart, as a bucket that is restored in its place marks what it lacks as deleted. Or it was deleted by a release that kept no record. Ask who had it. If it was deleted, go on with *Nobody wants it* below. |
+   | the database does not have it, and it was brought back ... | It was deleted, and brought back in the bucket after that. The database was restored to a day between the two, or the disk was never put back into it. Ask who brought it back: what was written to it since may be on this runner alone. |
    | ... never reaches commit ..., or ... measures ..., and the database anchors ... | The bucket's history of the disk does not have the last thing that this runner published. The bucket was restored to a day before it. Or, with nothing restored, the runner's program ended while it merged what it had published of a suspended disk into one: the bucket has all of it, under a name that the runner does not know. |
    | ... has no history in the bucket ... | The same, to a day before anything of the disk was published. |
    | ... the HEAD volume ... is granted over ... | The bucket does not have the disk's history whole, as after a restore of a part of it. |
