@@ -3,12 +3,12 @@ id: job-failing
 title: A control plane job keeps failing, or has not succeeded in two days
 applies_to:
   alerts: [job-runs-failing, job-not-succeeding]
-  jobs: [sessions, expired-data, workspace-trash, workspace-grants, prebuilds, forge-revocations, pull-request-trailers, forwards, stale-workspaces, workspace-resumes, notifications, credential-checks, usage, collect-releases, storage-gc, bill]
+  jobs: [sessions, expired-data, workspace-trash, workspace-grants, prebuilds, forge-revocations, pull-request-trailers, forwards, stale-workspaces, workspace-resumes, notifications, credential-checks, usage, collect-releases, storage-gc, mark-ended-boot-keys, bill]
   events: []
   dashboards: [fleet]
 severity: warning
 owner: operator
-last_reviewed: 2026-11-09
+last_reviewed: 2026-12-29
 ---
 
 ## Symptoms
@@ -119,6 +119,10 @@ below says what. Nothing breaks at once, but it piles up.
   deleting the volume ends that. Its disk is lost with it, so ask its owner first. Then
   `controlplane storage delete-volume <volume-id>`, or `spin admin storage remove <volume-id>` where
   the database has no row of it.
+- **`mark-ended-boot-keys`**: writes to the bucket that a revoked runner's key is over, within a minute
+  of the revoke. The revoke itself waits for nothing. A restored database asks the bucket about its
+  runners, so make the job succeed before you restore one ([database-restore](database-restore.md)).
+  Check the object store's permissions.
 - **`bill`**: reads what the cloud bills the installation, a few times a day. While it fails,
   [Admin → Costs](/admin/costs) shows the last reading. Check the control plane's permission to
   read the bill and the installation's `bill_scope`.
