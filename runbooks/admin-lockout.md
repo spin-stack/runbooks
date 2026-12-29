@@ -8,7 +8,7 @@ applies_to:
   dashboards: []
 severity: info
 owner: security
-last_reviewed: 2026-12-27
+last_reviewed: 2026-12-29
 ---
 
 ## Symptoms
@@ -31,16 +31,23 @@ way back is on the control plane's machine.
 
 ## Diagnose
 
-1. If an administrator logs in but has no passkey, or lost every one, give them a one-time password.
-   On the control plane's machine:
+1. If somebody is an administrator still, and cannot log in, or has no passkey, or lost every one,
+   give them a link to log in with. On the control plane's machine:
 
    ```
    sudo spin-controlplane bootstrap-password --for <email> --clear-passkeys
    ```
 
-   It prints the address to log in at and the password, which opens one login, proven, and none after
-   an hour: run it again then. In that login they add a passkey in
-   [Settings → Passkeys](/settings/keys). Stop here if that works.
+   It prints a link that logs them in once, proven, in any browser, within ten minutes: run it again
+   then. Leave `--clear-passkeys` out if they still have their passkeys. The installation's first
+   administrator logs in with a password: it stops working and their logins end as the command runs,
+   and they choose another with the link. If the link runs out first, only the command lets them back
+   in. In that login they add a passkey in [Settings → Passkeys](/settings/keys). Stop here if that
+   works.
+
+   A release from before the links made a one-time password with this command. One that nobody had
+   used opens nothing after the update, and where it was the first administrator's, their logins
+   ended too: run the command for a link.
 2. If the installation's first administrator never chose their own password, that account still
    logs in. On the control plane's machine:
 
@@ -91,7 +98,7 @@ dashboard:
    WHERE email = '<email>';
   ```
 
-These writes are not in the audit log; the one-time password is. Write down what you changed, when
+These writes are not in the audit log; the making of a link is. Write down what you changed, when
 and why, and give it to whoever owns security for the installation.
 
 ## Verify
