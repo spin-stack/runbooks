@@ -214,9 +214,10 @@ since: pick the latest point before the bad write.
   If a runner joined after it, do not restore: note which ones, and escalate.
 
   This procedure puts back the database alone, and **leaves the installation's bucket as it is**. Do not put the bucket
-  back to an older day beside it: once the control plane runs on both, each runner is told that the disks made since were
-  deleted, and removes them within seconds. If both were put back already, do not start the control plane. Stop the
-  runners first, and escalate.
+  back to an older day beside it: what was published since is then on the runners alone. They keep it, and say so
+  ([disk-only-on-its-runner](disk-only-on-its-runner.md)), but no command puts it back into a workspace. Where the bucket
+  was put back by deleting what is newer, a disk made since looks deleted, and its runner removes it within seconds. If
+  both were put back already, do not start the control plane. Stop the runners first, and escalate.
 
   What a restore refuses, and what to do instead:
   - `the database is serving: on this machine`: step 2 was skipped; stop the database first.
