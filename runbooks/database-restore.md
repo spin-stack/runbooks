@@ -205,7 +205,8 @@ may have.
      sudo systemctl start spin-controlplane-watch.service
      ```
 
-  5. See to the machines that are kept (*Machines kept after a restore*, below).
+  5. See to the machines that are kept and to the runners (*Machines kept after a restore* and
+     *Runners after a restore*, below). A revoke is not undone: its runner has to join again.
 
   A disk that was given to a runner after that point may be refused as `lease_lost`
   ([volume-not-served](volume-not-served.md)): the restored database names the runner that had it before, and that
@@ -306,6 +307,31 @@ may have.
     machine's id (`i-…`) where no runner is registered from it. Its disks go with it.
   - All of them are kept, and the reason says that the volumes' store has not answered: nothing
     was restored that anybody knows of. Make the bucket answer; the list then empties by itself.
+
+- **Runners after a restore.** What runs on them goes on. The restored database does not know what
+  token a runner was given after that point.
+  - **Back by themselves**: the runners that were in the installation at that point and have not
+    booted since, once the volumes' bucket answers. The audit log says of each whose token was not
+    known: `The database was put back to before runner <runner-id>'s last token, and the runner was
+    let in with it`.
+
+    ```
+    spin admin audit --action runner_let_back_in --since 0
+    ```
+
+    **Make again each revoke of after that point** that is still meant
+    (`spin admin runner revoke <runner-id>`), whether or not its runner is in that list. The restored
+    database does not have them: ask whoever may have revoked a runner since.
+  - **Have to join again**: the runners that booted, joined or were revoked after that point. **A
+    restore does not undo a revoke.** Restart the machine from its cloud's console. **What runs on it
+    stops.** Its runner joins again as the machine starts; one that was added with a token needs a new
+    token.
+  - A release that does not know `runner_let_back_in` lets none of them back by itself: each that was
+    given a token after that point has to join again. So does a runner whose last token such a release
+    gave, one whose last token came less than five minutes after the one in the database, and one
+    whose last token is from before a rotation of the installation's encryption key, where the version
+    before was removed. After a rotation, keep the version before for a day. And so does one that the
+    volumes' bucket does not know, as where the bucket was put back to before the runner joined.
 
 ## Verify
 
