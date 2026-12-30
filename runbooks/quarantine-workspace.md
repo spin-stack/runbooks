@@ -19,8 +19,9 @@ A workspace is held in quarantine, or should be:
   reports what was refused, and the first refusal of the guard's stops the workspace by force
   and holds it. Its owner is told what it attempted and that it is held, and every security
   administrator is told whose it is, what it attempted and how to release it. Its owner
-  sees "this workspace is held in quarantine until an installation administrator releases it" on
-  every start, move or delete. `spin admin health` counts it until somebody releases it.
+  sees "this workspace is held in quarantine until a security administrator of this installation
+  releases it" on every start, move or delete. `spin admin health` counts it until somebody
+  releases it.
 - **An administrator decides to hold it**: it is suspected of abuse or compromise, and its disk
   must be kept as it is.
 
