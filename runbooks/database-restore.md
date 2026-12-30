@@ -235,6 +235,21 @@ may have.
   Where the message says that an administrator can have the runner join again, it joined after that point, and the restored
   database does not have it. See *Have to join again*, below.
 
+  **A workspace that was suspended at that point**, and was started since, is suspended there again. Started now, it goes
+  on from its disk with what was written since: its runner says that it ran. What it was suspended with stays as a snapshot,
+  and its history says why. That takes its runner:
+  - Before anybody starts a suspended workspace, see that its runner is back. While the runner is away, a start goes back
+    to the old memory, on another runner, and **what was written since that point is given up**.
+  - A start waits while the runner is connected and has yet to say what it has. That takes a minute. A drain of that
+    runner waits for it too, before it moves the workspace.
+  - `its runner refuses its disk, so nobody can say whether it has newer writes there`: nothing waits for a runner that
+    refuses the disk. See why it does ([volume-not-served](volume-not-served.md)), and start the workspace once it serves
+    the disk again. Where it never will, `spin workspace recover <workspace>` starts it elsewhere, from the store, and says
+    first what that gives up.
+  - Where the runner is of an earlier release still, or the control plane was as the database was put back, the run may not
+    be known, and the start goes back to the old memory too. Where what was written since matters, do not start the workspace, and
+    escalate.
+
   **A workspace made after that point** is not in the restored database. Its machine is stopped, and no command gives
   the workspace back to its owner. Its disk stays: what it had published is in the bucket, and what it had not is on
   its runner alone. Before anybody removes anything:
