@@ -47,7 +47,7 @@ it writes from now on is lost with its host. Each failed restore reads the objec
    |---|---|
    | `image_missing` | The volume's layers are not where the host must find them: a stray delete, a lifecycle expiry in the bucket. From a runner of an earlier release it may also be a store that did not answer: the line says so. Or an earlier release signed the image the disk was made from, and this one does not take its signature: the line says `not signed by a writer of its volume`. |
    | `durability_lost` | QEMU flagged the disk image corrupt, or a layer still to be published is damaged or gone. The last commit is the newest point that can be restored. |
-   | `no_read_view` | The host could not read the volume's published history: the store did not answer, or a layer arrived cut short. Nothing is known to be lost. |
+   | `no_read_view` | The host could not read the volume's published history, or put it on its disk: the store did not answer, a layer arrived cut short, or a file that the host does not give up is in its place. Nothing is known to be lost. |
    | `no_key` | The volume is encrypted and the host holds no key, or the wrong one. |
    | `lease_lost` | The host's lease lapsed, and the bucket says that another host was given the volume since. This one gave it up for good: it serves it again only once it is given it anew. |
    | `isolated` | The host could reach neither the control plane nor the store, and paused the guest. |
@@ -86,11 +86,20 @@ it writes from now on is lost with its host. Each failed restore reads the objec
   have changed the bucket: a runner of a release too old to be taken now published it. Escalate it as that.
 - **`no_key`**: the host's key does not open the volume. Check the host's access to the key
   service (on AWS, its role's permission on the KMS key); the log line's detail says which.
-- **`no_read_view`**: no loss is known, and what only that host has is still there, so do not recover the
-  workspace with `--accept-data-loss`. The line's error says why the store was not read. The host tries
-  again, every five minutes at the latest, and serves the volume once it can. On one host alone, it is that
-  host's network or its access to the bucket; on many, it is the store. Where the same object arrives damaged
-  each time, the bucket was changed: treat it as `history_unanchored`.
+- **`no_read_view`**: no loss is known, and what only that host has is still there. The host tries again, every
+  five minutes at the latest, and serves the volume once it can. The line's error says what stands in the way:
+  - **The store was not read.** On one host alone, it is that host's network or its access to the bucket; on many,
+    it is the store. Do not recover the workspace with `--accept-data-loss`: it would give up work that is safe.
+    Where the same object arrives damaged each time, the bucket was changed: treat it as `history_unanchored`.
+  - **`no record ties to this commit`.** The store is well and has every commit: this is not *a disk that lacks a
+    commit* (below), which another runner refuses too, and which is `image_missing` with `not found`. The host
+    keeps a file that it has of one of the volume's layers, and does not put the store's copy in its place, as
+    another disk's machine may still write to it. That ends by itself once that machine goes on, or its disk has
+    left the host. If the refusal is still there after 15 minutes, waiting longer does not help: another runner
+    has to take the disk. Recover the workspace as for `durability_lost` below: it starts on another runner that
+    has room, from the last commit the store has. Read the cost first: for a disk that this host never served,
+    there is none. Where the answer is that it went back to the same runner, that one refuses it again: make room
+    on another, or add one, and recover it once more.
 - **`durability_lost`, `attach_failed`**: the host tries again on each cycle, and an `attach_failed` that was
   only a busy host ends by itself. If the refusal stays, move the workspace off the host. The
   owner runs, and reads the cost before accepting it:
