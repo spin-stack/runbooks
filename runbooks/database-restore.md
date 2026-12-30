@@ -392,7 +392,8 @@ may have.
 
     **The revokes of after that point are made again by themselves**, as the volumes' bucket has them.
     The audit log says of each that the runner `was revoked after the moment that the database was
-    put back to, and the bucket says so`.
+    put back to, and the bucket says so`. Of a runner on whose host a root shell was opened after that
+    point it says that instead. It is revoked too, as it is once the shell is over.
 
     ```
     spin admin audit --action runner_revoked --since 0
@@ -401,8 +402,8 @@ may have.
     Once the job `mark-ended-boot-keys` succeeds ([job-failing](job-failing.md)), see that each revoke
     made since that point is there: ask whoever may have revoked a runner. Make one that is not there
     again (`spin admin runner revoke <runner-id>`). It may be missing where it was made in the last
-    minute before the database was lost, where the bucket was put back as well, where the database was
-    restored more than once since, or on an earlier release.
+    minute before the database was lost or while the bucket did not answer, where the bucket was put
+    back as well, where the database was restored more than once since, or on an earlier release.
 
     **A restore does not undo a revoke**: not one that was a mistake, and not that of a runner that
     was registered again since. To have a runner back that you added with a token, register it once
