@@ -20,8 +20,9 @@ requests for the rate limit in 10 minutes, for one kind of limit
 - `auth`: the login calls, which have their own lower limit and are counted per address, whoever
   makes them.
 - `api`: every other call. A person who is logged in has a budget of their own, shared by all their
-  sessions and API keys. Each runner and the proxy have one too. A request nobody is logged in for
-  (with no credential, or with one refused) is counted against its address.
+  sessions and API keys, and another for the workspace ports they open in a browser. Each runner and
+  the proxy have one too. A request nobody is logged in for (with no credential, or with one
+  refused) is counted against its address.
 
 The client refused gets `RESOURCE_EXHAUSTED`, or 429 from a route that is not a call (`/mcp`, the
 dashboards under `/monitoring/`): "too many requests in too short a time; ask again in a second", or
@@ -47,10 +48,11 @@ hammering the API, and the limit is doing its job. Both want a look.
    ```
 
 3. A `user_id` in the lines means one person's own budget ran out: who is that, and is the
-   method one that one of their tools calls in a loop? A `caller` is the budget: a runner's
-   (`runner:`), the proxy's (`proxy:`), or that of the address a visitor of a workspace's port is at
-   (`address:`). Neither means the budget of the address in `client_ip`: is it one you know (a CI
-   runner)?
+   method one that one of their tools calls in a loop? `CheckPortAccess` and
+   `OpenWorkspaceProxySession` are what the proxy asks as they open a workspace's port: the page
+   there asks for too much. A `caller` is the budget: a runner's (`runner:`), the proxy's
+   (`proxy:`), or that of the address a visitor of a port who is not logged in is at (`address:`).
+   Neither means the budget of the address in `client_ip`: is it one you know (a CI runner)?
    An IPv6 address counts as its /64, so several addresses in the log can be one budget.
 4. The limits in force are on [Admin → Security](/admin/security), *Rate limits and sessions*.
 
