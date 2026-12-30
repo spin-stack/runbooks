@@ -205,7 +205,8 @@ may have.
      sudo systemctl start spin-controlplane-watch.service
      ```
 
-  5. See to the machines that are kept and to the runners (*Machines kept after a restore* and
+  5. Have the storage collection delete nothing for now (*The storage collection after a restore*, below).
+  6. See to the machines that are kept and to the runners (*Machines kept after a restore* and
      *Runners after a restore*, below). A revoke is not undone.
 
   A disk that was given to a runner after that point may be refused as `lease_lost`
@@ -253,6 +254,8 @@ may have.
     if you restore a second time on one, account for those workspaces first.
   - Do not remove or revoke such a runner with `--leave-workspaces` until each of those workspaces is accounted for: that
     gives up every disk on it.
+  - What such a disk was made from stays in the bucket too. On an earlier release it does so only while the storage
+    collection deletes nothing (*The storage collection after a restore*, below).
   - A runner of a release that does not say what it keeps is kept too, and its page names *disks that it has not named*.
     No update replaces it, and the autoscaler does not give it back. Remove it by hand once nothing on it is wanted.
   - A runner that you registered with a token, and whose machine is gone, never says what it keeps. Until
@@ -336,6 +339,22 @@ may have.
      sudo systemctl start spin-controlplane.service spin-controlplane-watch.service
      ```
 
+  5. Go on as after any other restore, with *The storage collection after a restore*, *Machines kept after a restore* and
+     *Runners after a restore*, all below.
+
+- **The storage collection after a restore.** From a day after the control plane started, it deletes from the bucket what
+  no row of the database needs. Something that was made after that point has no row, as a snapshot that somebody took then.
+  If you restore again to a later moment, its row is back and what it needs is not. So right after the start have the
+  collection only report:
+
+  ```
+  spin admin settings set storage_gc_report_only true
+  ```
+
+  Do so even if you had set it before: the restored database may have it off. Leave it on for some days, until you know
+  that you keep this database and nobody misses anything, and then set it to `false`. The bucket grows meanwhile.
+  **On an earlier release leave it on until you update.** Its collection also deletes what the disk of a workspace made
+  after that point stands on, and that disk then opens only on the runner that has it.
 - **Machines kept after a restore.** `spin admin health` names each, and so does
   [Admin → Runners](/admin/runners) under *Machines kept for their disks*, with when it was started
   and when its runner was last heard.

@@ -8,7 +8,7 @@ applies_to:
   dashboards: [fleet, storage]
 severity: critical
 owner: operator
-last_reviewed: 2026-12-28
+last_reviewed: 2026-12-30
 ---
 
 ## Symptoms
@@ -76,6 +76,8 @@ it writes from now on is lost with its host. Each failed restore reads the objec
   `controlplane storage publish-image <qcow2> <ref> --name "<name>"`. Then
   the owner makes the workspace again: the old one cannot be repaired, and its disk is not
   readable on this release. If there was no upgrade, treat it as the next case.
+- **`image_missing` with `could not be rebuilt in full` and `not found`**: see first whether it is a disk that
+  lacks a commit, which an earlier release's own collection deleted (below). If it is not, treat it as the next case.
 - **`history_unanchored`, any other `image_missing`**: the bucket was changed from outside Spinbox. Find
   who in the cloud's audit log of the bucket; Object Lock kept the version the database anchors.
   Do not delete anything in the bucket by hand. Escalate. While the bucket does not have the disk's
@@ -100,6 +102,113 @@ it writes from now on is lost with its host. Each failed restore reads the objec
 
   A refused volume counts as stopped, so recover does not wait for the host. The workspace
   restarts from the last commit the store has; see [workspace-rehomed](workspace-rehomed.md).
+- **A disk that lacks a commit.** A workspace that is resumed from a suspension with memory, or made from a
+  snapshot, goes on over a commit of the disk that it came from. Until this release, the storage collection deleted
+  that commit about a day after the snapshot was let go of, where the old disk had been compacted since. The
+  workspace runs on where it is, with all of its files: its runner has them, and still has them after it was started
+  again. **Another runner refuses it, and so does its own a resume after it was started again.** What is refused is
+  whole and opens once the commit is back. Until step 2 is done do not move the workspace, nor drain, start again or
+  remove its runner.
+
+  1. Find the disks. This deletes nothing:
+
+     ```
+     controlplane storage gc
+     ```
+
+     Under `BEHIND A MARKER` and `LOST` each line ends in `by snapshot <id> of volume <id>, which volume <id> was made
+     from`: that last volume lacks the object, and so does every disk made from it in turn. `spin admin storage list`
+     says whose each one is. If the first lines of the report do not say `or that a volume was made from`, this is an
+     earlier release: go to *On an earlier release*, below.
+  2. The storage collection puts back what is `BEHIND A MARKER`, with `storage_gc_report_only` on too. It runs as the
+     control plane starts, so right after an update, and once a day from then on. The run at the start deletes nothing,
+     and the others what nothing needs. To have one now:
+
+     ```
+     spin admin jobs run storage-gc
+     ```
+
+     A runner that refused the disk tries again within five minutes, and the workspace can then be started or moved.
+  3. What is `LOST` is in no version of the bucket: the bucket keeps a deleted object for its retention, 30 days unless
+     you set another. Only a runner that has the disk opens it. Leave the workspace there, ask its owner to copy out what
+     they need, and have them delete it after. Where no runner has the disk, only the objects from a backup of the bucket
+     bring it back. Until such a disk is deleted `storage-gc` fails each time and names it. It does all the rest.
+  4. What `MAY BE NEEDED` is of a disk that the database has no row of, or whose row does not say what it was made from,
+     as after a restore of the database. The line names the disk, and a commit that it may stand on. No collection puts
+     that back, as what somebody deleted looks the same, and `storage-gc` fails and names it until the bucket's retention
+     is over. If the disk is wanted, take the markers off by hand before that, with the loop of step 3 of *On an earlier
+     release* and the `volumes/<volume-id>/` of the line. If it is not, delete the disk as the error says.
+
+  **On an earlier release**, updating is the way back: the control plane is updated first, and its first collection
+  does step 2 as it starts, before a runner is replaced. A runner that was replaced or started again before that refuses
+  these disks until the collection is done, and no longer. Before you update:
+
+  1. Stop the collection from deleting. It would delete a commit for every workspace that this happens to, and once
+     more what you put back by hand. Do not run `controlplane storage gc --delete` either.
+
+     ```
+     spin admin settings set storage_gc_report_only true
+     ```
+
+     **Leave it on until the control plane of the earlier release is gone.** It is still up for up to a minute after the
+     new one has started, and a collection that it runs in that time deletes such commits again unless the setting is on.
+     The new one does not put those back before its next run: a day after it started, or as it starts again. If you go back
+     to the earlier release, turn it on first. Set it to `false` once every control plane is updated and
+     `controlplane storage gc` names nothing `BEHIND A MARKER`.
+  2. Find the disks. Save what this answers as `made-from.txt`, a line for each disk (`psql -At -F ' '`):
+
+     ```
+     SELECT c.volume_id, 'volumes/' || s.volume_id || '/hosts/' || s.commit_host || '/commits/' || s.commit_id || '.json'
+       FROM volumes c JOIN snapshots s ON s.snapshot_id = c.parent_snapshot_id
+      WHERE s.commit_id IS NOT NULL
+     ```
+
+     Then ask the bucket for each, and for the older commits that it stands on. This names the disks that lack one, and
+     says how many versions of it are left:
+
+     ```
+     while read -r disk commit; do
+       while [ -n "$commit" ]; do
+         if aws s3 cp --only-show-errors "s3://<volumes bucket>/$commit" commit.txt 2>answer.txt; then
+           older=$(sed -n 's/.*"parent_commit_id":"\([^"]*\)","parent_host":"\([^"]*\)".*/\2\/commits\/\1.json/p' commit.txt)
+           commit=${older:+${commit%%/hosts/*}/hosts/$older}
+           continue
+         fi
+         grep -q '(404)' answer.txt &&
+           left=$(aws s3api list-object-versions --bucket <volumes bucket> --prefix "$commit" \
+             --query 'length(Versions || `[]`)' --output text 2>answer.txt) ||
+           { echo "STOPPED at $disk, which was not looked at: $(cat answer.txt)"; break 2; }
+         echo "$disk lacks $commit: $left versions left"
+         break
+       done
+     done < made-from.txt
+     ```
+
+     If it ends in `STOPPED`, the bucket did not answer: neither that disk nor any after it was looked at. Mend what the
+     line says, mostly the credential, and run it again.
+
+     With `0 versions left` the update brings nothing back, and it replaces the runner that has the disk. Do step 3 above
+     for that one first.
+  3. Update before the bucket's retention is over, counted from the first collection that deleted one. If you cannot,
+     put the objects back by hand, and leave the setting on until you update. The commits are under the
+     `volumes/<volume-id>/` that step 2 named, one for each disk. What they name is under `layers/`, and has no volume in
+     its name, so take every marker there off:
+
+     ```
+     for prefix in volumes/<volume-id>/ layers/; do
+       aws s3api list-object-versions --bucket <volumes bucket> --prefix "$prefix" \
+         --query 'DeleteMarkers[?IsLatest].[Key,VersionId]' --output text |
+       grep -e /commits/ -e ^layers/ |
+       while read -r key version; do
+         aws s3api delete-object --bucket <volumes bucket> --key "$key" --version-id "$version"
+       done
+     done
+     ```
+
+     That brings back what was rightly deleted too, but no disk nor memory opens by it, and the first collection after
+     the update deletes it again. `controlplane storage restore-volume` is not for this: it brings back the memory of
+     snapshots that their owner deleted, which no collection deletes again.
+
 - **The host is the cause for many volumes**: stop it taking new work with
   `spin admin runner cordon <runner-id>`. To see why, open a [host-shell](host-shell.md): it
   empties the runner first and retires it when the shell ends, so the host is replaced either
@@ -124,8 +233,8 @@ workspace starts. The restore alert resolves once 30 minutes pass without failed
 
 ## Escalate
 
-`history_unanchored` is always escalated, and so is `image_missing` unless an upgrade explains it as
-above: open an issue at
+`history_unanchored` is always escalated, and so is `image_missing` unless an upgrade or an earlier release's
+collection explains it as above: open an issue at
 https://github.com/spin-stack/spin/issues with the refusal, the runner's log line and
 `spin version`. If you think someone changed the bucket on purpose, report it privately instead:
 https://github.com/spin-stack/spin/security/advisories/new.

@@ -119,6 +119,14 @@ below says what. Nothing breaks at once, but it piles up.
   deleting the volume ends that. Its disk is lost with it, so ask its owner first. Then
   `controlplane storage delete-volume <volume-id>`, or `spin admin storage remove <volume-id>` where
   the database has no row of it.
+  An error that says "what a volume was made from is not known" is of one damaged `descriptor.json`, which it
+  names. Nothing is deleted until that object reads or its volume is gone, so the bucket only grows: the error
+  says how to do either.
+  An error that says "a disk reads through objects that no version of the bucket has", or "a disk may stand on a
+  commit that an earlier collection deleted", names the disks. See *a disk that lacks a commit* in
+  [volume-not-served](volume-not-served.md).
+  The run as the control plane starts deletes nothing. The first that deletes is a day later, so where the control
+  plane starts again within every day none does: the job reads as done, and the bucket only grows.
 - **`mark-ended-boot-keys`**: writes to the bucket that a revoked runner's key is over, within a minute
   of the revoke. The revoke itself waits for nothing. After each start of the control plane it also
   asks the bucket, until it answers, about every runner that the database has, and names one that it
