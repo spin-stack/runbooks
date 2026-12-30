@@ -209,34 +209,31 @@ may have.
   6. See to the machines that are kept and to the runners (*Machines kept after a restore* and
      *Runners after a restore*, below). A revoke is not undone.
 
-  A disk that was given to a runner after that point may be refused as `lease_lost`
-  ([volume-not-served](volume-not-served.md)): the restored database names the runner that had it before, and that
-  one does not write over what came after. `spin workspace recover <workspace> --accept-data-loss` ends it, but may
-  choose the old runner or a third one: then the workspace starts from the last commit in the store, and what the
-  runner that had the disk last had not published is given up.
+  **A disk that was given to a runner after that point** goes to no other runner until that one has said what it has of
+  it: it may have writes that the store has not. Bring that runner back, and start the workspace once it is. The runner that
+  the restored database names does not write over what came after either: it refuses the disk as `lease_lost`
+  ([volume-not-served](volume-not-served.md)). Nothing lists such workspaces. A refused start, recovery or `controlplane
+  storage attach-volume` tells of one, as does a workspace that waits for room, and one held on a silent runner
+  ([workspace-held](workspace-held.md)):
+  - `a runner that had the workspace's disk after that backup has yet to say what it has of it` or `a backup that does not
+    have the runner with the workspace's disk`: in the first ten minutes after the restore was seen or declared, that runner
+    may be on its way, and nobody can give up what it has.
+  - `a runner that was given the workspace's disk after that backup may have newer writes of it`, or `published nothing of it
+    since`: those ten minutes are over, or the runner is revoked. The workspace still waits for it, however long that takes.
+    The workspace's owner runs `spin workspace recover <workspace>`, which changes nothing and says what a recovery does:
+    - Where that runner is connected and has room, the disk goes back to it, with all that it has. Nothing is given up. The
+      question says so once that runner has said that it has the disk.
+    - Where it is gone for good, the workspace starts from the last commit in the store, and what that runner had not
+      published is given up. The command that goes ahead names the one grant that the question was of (`--lost-grant`), so
+      nobody can type it ahead. Neither a drain nor `rehome_after_seconds` does this by itself.
+    - `this workspace's runner has yet to find that another was given its disk after that backup`: the workspace's own runner is
+      connected, and lets go of the disk by itself. Run the command again in a minute.
 
-  **In the first ten minutes** after the restore was seen or declared, a disk that was given to a runner after that point
-  is given to no other, until that runner has said what it has. A start, a recovery and `controlplane storage
-  attach-volume` are refused meanwhile:
-  - `a runner that had the workspace's disk after that backup has not come back yet`: start the workspace once that
-    runner is back.
-  - `a backup that does not have the runner with the workspace's disk`: that runner joined after the point. Have it join
-    again (*Have to join again*, below), and start the workspace after that.
+  A workspace that was suspended, or being resumed, at the point keeps what it was suspended with as a snapshot, with its
+  memory. The question names it, and `spin workspace restore` goes back to it.
 
-  **After those ten minutes nothing waits.** The next start takes the last copy in the bucket, a workspace that waits for
-  room starts by itself, and what that runner had not published is given up. If the runner cannot be back by then, hold
-  the workspace before they pass, and tell its owner why. No command lists such workspaces: a refused start tells of one.
-
-  ```
-  spin admin workspace stop <workspace-id> --reason "<why>"
-  spin workspace quarantine <workspace-id> --reason "<why>"
-  ```
-
-  The first is only for one that waits for room, which cannot be held as it is. **Have both done within the ten minutes.**
-  Between the two the workspace is only stopped: it does not start by itself, and a start that somebody asks for is
-  refused while the ten minutes run, but not after them. Once that runner has reported, or is known to be gone for good,
-  `spin workspace unquarantine <workspace-id>` releases it, stopped, and its owner starts it. If the runner is back, that
-  start waits until it has published what it had, and goes on by itself.
+  Where the message says that an administrator can have the runner join again, it joined after that point, and the restored
+  database does not have it. See *Have to join again*, below.
 
   **A workspace made after that point** is not in the restored database. Its machine is stopped, and no command gives
   the workspace back to its owner. Its disk stays: what it had published is in the bucket, and what it had not is on
