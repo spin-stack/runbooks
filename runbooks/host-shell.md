@@ -8,7 +8,7 @@ applies_to:
   dashboards: []
 severity: info
 owner: security
-last_reviewed: 2026-11-18
+last_reviewed: 2026-12-30
 ---
 
 ## Symptoms
@@ -88,8 +88,8 @@ spin admin shell list
    asciinema play shell.cast
    ```
 
-TODO: `host_shell_needs_approval` and `host_shell_max_minutes` cannot be set from Admin →
-Settings, the CLI or the configuration file; only the admin API takes them ([spin#1048](https://github.com/spin-stack/spin/issues/1048)).
+Both settings are in [Admin → Settings](/admin/settings), or `spin admin settings set <key> <value>`. The shell can be open
+for a day at most (`host_shell_max_minutes 1440`).
 
 ## Verify
 

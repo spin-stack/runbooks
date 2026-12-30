@@ -222,10 +222,17 @@ may have.
     since`: those ten minutes are over, or the runner is revoked. The workspace still waits for it, however long that takes.
     The workspace's owner runs `spin workspace recover <workspace>`, which changes nothing and says what a recovery does:
     - Where that runner is connected and has room, the disk goes back to it, with all that it has. Nothing is given up. The
-      question says so once that runner has said that it has the disk.
+      question says so once that runner has said that it has the disk. It does not say so where the bucket was put back to before
+      that runner was given the disk: the disk may then go on without what the runner published, which it keeps and does not
+      serve.
     - Where it is gone for good, the workspace starts from the last commit in the store, and what that runner had not
-      published is given up. The command that goes ahead names the one grant that the question was of (`--lost-grant`), so
-      nobody can type it ahead. Neither a drain nor `rehome_after_seconds` does this by itself.
+      published is given up. The command that goes ahead names what the question was of (`--lost-grant`), so
+      nobody can type it ahead. Neither a drain nor `rehome_after_seconds` does this by itself. A runner that had the disk
+      before that one is not waited for, whether it was removed or not.
+    - Where the bucket was put back too, two runners may each have the newest writes, and the question names both. One of them
+      can be the one that the restored database has the disk on. One recovery answers for both: the disk goes back to the one
+      that is connected, and what the other has is given up, or both are gone and what both have is. To revoke or remove a
+      runner does not answer for it. An administrator does it for the owner with `spin admin workspace recover` ([workspace-held](workspace-held.md)).
     - `this workspace's runner has yet to find that another was given its disk after that backup`: the workspace's own runner is
       connected, and lets go of the disk by itself. Run the command again in a minute.
 
@@ -279,9 +286,13 @@ may have.
   over, and can still be taken back then. [Admin → Storage](/admin/storage) says so of the disk. Where nobody wants it,
   `spin admin storage remove <volume_id> --accept-data-loss` ends it with its workspace.
 
-  **That does not hold for a disk on a runner that joined after that point.** The restored database does not have that
-  runner, so nothing waits for its word, and the workspace is erased with its disk when its days are over. Before that,
-  have the runner join again (*Have to join again*, below) or the workspace undeleted by its owner.
+  The same holds of a disk that was given to a runner after that point, also where the restored database does not have that
+  runner: the bucket says which one it was. Once the days of such a workspace are over, [Admin](/admin) names its disk as a
+  problem of the database, with the runner and the command that ends it. Have that runner back (*Have to join
+  again*, below), or the workspace undeleted by its owner. A runner that has the disk of such a workspace is kept, and its
+  page names the disk, until it says that all of it is published. Where the problem says that the runner is gone for good,
+  what it alone had is lost already: the owner takes back what the store has, or you end it. **An earlier release waits for
+  no runner that joined after that point**, and erases the workspace with its disk when its days are over.
 
   **A runner that joined after that point** is not in the restored database either. Where autoscaling is on, its machine
   is kept (*Machines kept after a restore*, below). An earlier release does not keep it: it may give the machine back as
