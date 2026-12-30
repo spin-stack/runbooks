@@ -34,6 +34,10 @@ there, what it did since is lost. One with no memory, which was being restored w
 back on the disk it had: where the notice says that disk's runner is gone too, its owner recovers it
 again (`spin workspace recover <workspace>`) before they start it.
 
+After the installation's database was restored from a backup, a workspace may be moved back to the runner that was given its
+disk after that backup, which the notice says. It has what that runner has of the disk, and no limit on unpublished work
+counts, as the runner that stopped answering has older writes.
+
 Many such notices at once mean a runner, or several, went away.
 
 ## Diagnose

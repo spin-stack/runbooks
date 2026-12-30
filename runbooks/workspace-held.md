@@ -49,6 +49,9 @@ HELD may also say that no other runner is given the disk. The notice then has on
   one does not read.** No runner can open it.
 - **The runners of this release refuse a signature on the disk**, as they refuse those that an earlier
   release made. None of them opens it, the silent one included once it runs this release.
+- **The database was restored from a backup, and another runner was given the disk after that backup.** That
+  one may have newer writes of the disk than the silent runner and the store. It is not connected, or has no
+  room for the workspace.
 
 ## Diagnose
 
@@ -82,6 +85,10 @@ HELD may also say that no other runner is given the disk. The notice then has on
   refused, with `--accept-data-loss` too. Bring the runner back where you can. Where the store lost
   something, give it back what it had: a versioned bucket keeps the earlier versions of an object for
   as long as its Object Lock retention lasts.
+- **The notice says that another runner was given the disk after the backup**: that is the runner to bring
+  back, not the silent one, or to make room on. The workspace goes on from what it has. Where it is gone for good, the
+  owner runs `spin workspace recover <workspace>`, and then the command that it prints, which gives up
+  what that runner had not published ([database-restore](database-restore.md)).
 - **The runner can be brought back** (a reboot, a network fault): bring it back. The workspace runs
   on it again with nothing lost. Nobody needs to recover anything.
 - **The runner is gone for good**: tell the owner. The owner recovers it with
@@ -122,7 +129,8 @@ HELD may also say that no other runner is given the disk. The notice then has on
 `spin workspace get <workspace>` shows a live runner, and the workspace starts: after a restore, where
 the store had lost some of its disk. A recovery is in [Admin → Audit](/admin/audit) as
 `workspace_recovered`, with the bytes given up, and `history_lost` or `history_untraced` where one of
-those was so.
+those was so. `given_up_of_host_id` is a runner that was given the disk after the backup, where what that
+one had was given up.
 
 ## Escalate
 
