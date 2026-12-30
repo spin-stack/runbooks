@@ -46,7 +46,8 @@ and that page does not keeps nothing** (step 2).
    gives up all the disks that only it may have. One alone is given up too:
    - A workspace's disk, and what was set aside of it, by whoever erases the workspace, or deletes it and lets its days in
      the trash run out. Those days do not end a disk whose workspace was in the trash already when the database was put
-     back ([database-restore](database-restore.md)).
+     back ([database-restore](database-restore.md)). Nor does a delete end one that its runner was granted later than
+     the database has, as after a restore that nobody declared: the runner keeps it, and `why` says so (step 2).
    - A disk that no workspace has, by `spin admin storage remove <volume_id> --accept-data-loss`.
 
    If a disk in the log is not on the runner's page, nothing holds the machine for it: remove and replace no runner, and
@@ -70,7 +71,7 @@ and that page does not keeps nothing** (step 2).
    |---|---|
    | the database does not have it, and nobody is known to have deleted it | The database has no record of its delete. The disk was made after the day that the database was restored to, and may have been deleted since. The bucket does not tell the two apart, as a bucket that is restored in its place marks what it lacks as deleted. Or it was deleted by a release that kept no record. Ask who had it. If it was deleted, go on with *Nobody wants it* below. |
    | the database does not have it, and it was brought back in the object store ... | It was deleted, and the bucket has it again. The database was restored to a day between the two, or the disk was never put back into it. Ask who brought it back: what was written to it since may be on this runner alone. |
-   | the database does not have it, and it was brought back ..., as its runner was granted it later | It was deleted, brought back and used again. Then the database and the bucket were restored to a day between the two, whether or not anybody told the control plane. The bucket has nothing of it, and this runner is kept for it always. |
+   | the database does not have it, and it was brought back ..., as its runner was granted it later | It was deleted, brought back and used again. Then the database and the bucket were restored to a day between the two, whether or not anybody told the control plane. The bucket has nothing of it, and this runner is kept for it always. **Or it was deleted on purpose** after a restore that nobody declared: if nobody wants it, remove it (*Nobody wants it*, below), by `aside_of` where that has a value. |
    | ... never reaches commit ..., or ... measures ..., and the database anchors ... | The bucket's history of the disk does not have the last thing that this runner published. The bucket was restored to a day before it. Or, with nothing restored, the runner's program ended while it merged what it had published of a suspended disk into one: the bucket has all of it, under a name that the runner does not know. |
    | ... has no history in the bucket ... | The same, to a day before anything of the disk was published. |
    | ... the HEAD volume ... is granted over ... | The bucket does not have the disk's history whole, as after a restore of a part of it. |
@@ -90,9 +91,10 @@ and that page does not keeps nothing** (step 2).
    workspace has, which runs without what is only here, and `volume_id` is the name of what was set aside: copy it out
    by that one. Its `why` begins with "it was set aside as its runner was granted volume ... again", and
    what follows is in the table. On the runner's page it is `disk <volume_id> (<workspace>, set aside)`.
-   **Deleting the workspace deletes what was set aside of its disk too**, on whichever runner it is. While the workspace
-   goes on, no command gives up that alone: `spin admin storage remove` finds no volume of that name. It goes with its
-   runner's machine, or on a machine of your own with its directory (*Nobody wants it*, below).
+   **Deleting the workspace deletes what was set aside of its disk too**, on whichever runner it is, but for one that was
+   granted the disk later than the database has it (step 1). While the workspace goes on, no command gives up that
+   alone: `spin admin storage remove` finds no volume of that name. It goes with its runner's machine, or on a machine
+   of your own with its directory (*Nobody wants it*, below).
 
 3. Say whose it is. [Admin → Storage](/admin/storage) lists the disks that are in the bucket, each with its workspace.
    For a line with `aside_of`, look for that one. A disk that the database does not have is listed as an orphan, and
