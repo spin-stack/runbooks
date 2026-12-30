@@ -130,8 +130,9 @@ it writes from now on is lost with its host. Each failed restore reads the objec
      says whose each one is. If the first lines of the report do not say `or that a volume was made from`, this is an
      earlier release: go to *On an earlier release*, below.
   2. The storage collection puts back what is `BEHIND A MARKER`, with `storage_gc_report_only` on too. It runs as the
-     control plane starts, so right after an update, and once a day from then on. The run at the start deletes nothing,
-     and the others what nothing needs. To have one now:
+     control plane starts, so right after an update, and once a day from then on. A run also deletes what nothing needs,
+     but not in the first day of this release, nor in the day after the database was restored, and one that you start by
+     hand waits for that day too. To have one now:
 
      ```
      spin admin jobs run storage-gc
