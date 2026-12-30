@@ -68,6 +68,9 @@ host that is not connected cannot open one.
   another host either by their owners (`spin workspace recover <workspace>`) or by the control
   plane on its own, past the installation's rehome threshold
   ([workspace-rehomed](workspace-rehomed.md)).
+- **It is connected and shown overdue** (its machine was to be taken or shut down, and is there five
+  minutes past its time): it takes no workspace for as long as its runner runs. Reboot the instance
+  if it stays, or empty it and remove it, as below.
 - **It comes back but keeps failing**: empty it and replace it. Its workspaces resume on other
   runners, and its machine, with everything on its disks, is terminated:
 
