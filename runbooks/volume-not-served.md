@@ -47,7 +47,7 @@ it writes from now on is lost with its host. Each failed restore reads the objec
    |---|---|
    | `image_missing` | The volume's layers are not where the host must find them: a stray delete, a lifecycle expiry in the bucket. From a runner of an earlier release it may also be a store that did not answer: the line says so. Or an earlier release signed the image the disk was made from, and this one does not take its signature: the line says `not signed by a writer of its volume`. |
    | `durability_lost` | QEMU flagged the disk image corrupt, or a layer still to be published is damaged or gone. The last commit is the newest point that can be restored. |
-   | `no_read_view` | The host could not read the volume's published history, or put it on its disk: the store did not answer, a layer arrived cut short, or a file that the host does not give up is in its place. Nothing is known to be lost. |
+   | `no_read_view` | The host could not read the volume's published history, or put it on its disk: the store did not answer, a layer arrived cut short, or a file that the host does not give up is in its place. Or the database does not name all that the disk goes on from. Nothing is known to be lost. |
    | `no_key` | The volume is encrypted and the host holds no key, or the wrong one. |
    | `lease_lost` | The host's lease lapsed, and the bucket says that another host was given the volume since. This one gave it up for good: it serves it again only once it is given it anew. |
    | `isolated` | The host could reach neither the control plane nor the store, and paused the guest. |
@@ -100,6 +100,22 @@ it writes from now on is lost with its host. Each failed restore reads the objec
     has room, from the last commit the store has. Read the cost first: for a disk that this host never served,
     there is none. Where the answer is that it went back to the same runner, that one refuses it again: make room
     on another, or add one, and recover it once more.
+  - **`the database names`.** A workspace's disk goes on from the disk that it was made from, and only the database
+    says from which commit. One that was made again from the bucket with `controlplane storage rebuild-metadata` does
+    not have that, so the host does not open the disk: what is missing would read as zeros. Nothing of it is lost. A
+    runner that has the whole disk serves it still, and once it merges the disk's layers, which it does by itself as
+    they grow in number, the bucket has the whole disk and every runner opens it. So remove no runner until this is
+    mended. A workspace that was suspended before that does not resume until this is mended, not on its own runner
+    either: its resume makes a new disk from the bucket's. Mend it in this order:
+    1. Have every runner on this release. An earlier one puts a disk that is whole in the bucket over the disk that it
+       was made from once that has a name again, and reads old data where the workspace had written zeros.
+    2. Put back the newest backup of the database that has the disk or what it was made from
+       ([database-restore](database-restore.md)).
+    3. Run `controlplane storage rebuild-metadata` again. It names each volume that is still so.
+    4. Move each workspace whose runner says `its layers are not merged into one` of the disk to another runner, once
+       what that disk was made from has its name again. An earlier release opened it empty, and its runner never merges
+       it: near 256 layers, one for each upload, nothing more of it goes to the bucket. The next runner has what the
+       disk was made from under what the workspace wrote since, and merges it.
 - **`durability_lost`, `attach_failed`**: the host tries again on each cycle, and an `attach_failed` that was
   only a busy host ends by itself. If the refusal stays, move the workspace off the host. The
   owner runs, and reads the cost before accepting it:
