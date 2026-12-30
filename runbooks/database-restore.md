@@ -342,8 +342,9 @@ may have.
   5. Go on as after any other restore, with *The storage collection after a restore*, *Machines kept after a restore* and
      *Runners after a restore*, all below.
 
-- **The storage collection after a restore.** From a day after the control plane started, it deletes from the bucket what
-  no row of the database needs. Something that was made after that point has no row, as a snapshot that somebody took then.
+- **The storage collection after a restore.** From a day after the restore was noticed, it deletes from the bucket what no
+  row of the database needs. Until then each of its runs says `Waits 1` in [Admin → Jobs](/admin/jobs), and the run's log
+  says from when it deletes. Something that was made after that point has no row, as a snapshot that somebody took then.
   If you restore again to a later moment, its row is back and what it needs is not. So right after the start have the
   collection only report:
 
@@ -353,8 +354,8 @@ may have.
 
   Do so even if you had set it before: the restored database may have it off. Leave it on for some days, until you know
   that you keep this database and nobody misses anything, and then set it to `false`. The bucket grows meanwhile.
-  **On an earlier release leave it on until you update.** Its collection also deletes what the disk of a workspace made
-  after that point stands on, and that disk then opens only on the runner that has it.
+  **On an earlier release leave it on until you update.** Its collection does not wait for that day. It also deletes what
+  the disk of a workspace made after that point stands on, and that disk then opens only on the runner that has it.
 - **Machines kept after a restore.** `spin admin health` names each, and so does
   [Admin → Runners](/admin/runners) under *Machines kept for their disks*, with when it was started
   and when its runner was last heard.
