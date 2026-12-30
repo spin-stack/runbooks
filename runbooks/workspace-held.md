@@ -130,7 +130,7 @@ HELD may also say that no other runner is given the disk. The notice then has on
 the store had lost some of its disk. A recovery is in [Admin → Audit](/admin/audit) as
 `workspace_recovered`, with the bytes given up, and `history_lost` or `history_untraced` where one of
 those was so. `given_up_of_host_id` is a runner that was given the disk after the backup, where what that
-one had was given up.
+one had was given up, and `also_given_up_of_host_id` a second one.
 
 ## Escalate
 

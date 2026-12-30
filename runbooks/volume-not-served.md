@@ -53,7 +53,7 @@ it writes from now on is lost with its host. Each failed restore reads the objec
    | `isolated` | The host could reach neither the control plane nor the store, and paused the guest. |
    | `publish_fenced` | Another host published to this volume: this one is not its writer any more. |
    | `history_unanchored` | The bucket's history is not the one the database anchors: something other than the writer changed the bucket, or took its HEAD back. Or this release takes no signature on the volume's HEAD: the line says `HEAD is not signed by a writer`. |
-   | `attach_failed` | Everything else: QMP not answering, a `qemu-img` run that failed, a file of the volume that the host could not read. The log line's error says which. |
+   | `attach_failed` | Everything else: QMP not answering, a `qemu-img` run that failed, a file of the volume that the host could not read. The log line's error says which. One of them is no fault of the host: *a disk that the bucket has with a gap*, below. |
 
 5. Look at the host: [Admin → Runners](/admin/runners) and *Volumes: refused, unplaced, at the depth
    ceiling* on [Admin → Metrics](/admin/metrics?dashboard=fleet).
@@ -117,8 +117,8 @@ it writes from now on is lost with its host. Each failed restore reads the objec
        it: near 256 layers, one for each upload, nothing more of it goes to the bucket. The next runner has what the
        disk was made from under what the workspace wrote since, and merges it.
 - **`durability_lost`, `attach_failed`**: the host tries again on each cycle, and an `attach_failed` that was
-  only a busy host ends by itself. If the refusal stays, move the workspace off the host. The
-  owner runs, and reads the cost before accepting it:
+  only a busy host ends by itself. See first that it is not *a disk that the bucket has with a gap*, next. If the
+  refusal stays, move the workspace off the host. The owner runs, and reads the cost before accepting it:
 
   ```
   spin workspace recover <workspace>
@@ -127,6 +127,60 @@ it writes from now on is lost with its host. Each failed restore reads the objec
 
   A refused volume counts as stopped, so recover does not wait for the host. The workspace
   restarts from the last commit the store has; see [workspace-rehomed](workspace-rehomed.md).
+- **A disk that the bucket has with a gap.** An earlier release could publish what a disk wrote later without
+  something that it wrote before. That is on this runner alone, so the runner does not serve the disk, and it does not
+  end by itself. It is this case where the refusal is `attach_failed` and the line's error says
+  `this host's chain is behind the published history: volume <id> has a local chain at ...`, with a commit at its end:
+  `that is at commit "<a commit>" of host "<a host>"`. It is not where either of the two is `""`, nor where the error says
+  `the two went on apart`.
+
+  **Copy the disk before anybody recovers or deletes the workspace.** A recover starts it from what the bucket has,
+  without what is in the gap, and this runner then deletes the only copy of that.
+
+  1. Get a root shell on the runner, with `--incident`: step 1 of the Fix of
+     [disk-only-on-its-runner](disk-only-on-its-runner.md). It is open for 30 minutes at most unless you raise that, which
+     the copies can take longer than. Nobody gets a second one: the runner is revoked as the first ends. Its machine is kept
+     while the disk may be there alone, but nobody gets into it any more. So raise the minutes first, up to 1440, and set them
+     back after:
+
+     ```
+     spin admin settings set host_shell_max_minutes 480
+     spin admin shell open <runner-id> --reason "<why>" --incident --minutes 480
+     ```
+  2. As root, with the `volume_id` of the line. A copy of the disk made as that page does it can lack what is in the gap
+     and not say so: another disk that was made on this runner from the same history has a layer of the two read what
+     the bucket has under it. The runner's record of the disk says which layer is over which. This copies them, and
+     puts the copies over each other as the record has it. It writes to no file of the runner:
+
+     ```
+     id=<volume_id>
+     ( set -e
+       cd /var/lib/spin-agent/volumes
+       qemu=$(find /usr/share/spin-stack -name qemu-img | head -n 1)
+       copies=/var/tmp/$id
+       tip=$(basename "$(cat volumes/$id/active/current)" .qcow2)
+       under=$(grep -o '"layers":\[[^]]*' volumes/$id/state.json | grep -oE '[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}' | grep -v "$tip")
+       mkdir "$copies"
+       over=
+       for layer in $tip $under; do
+         cp layers/$layer.qcow2 "$copies"
+         chmod 600 "$copies/$layer.qcow2"
+         [ -z "$over" ] || "$qemu" rebase -u -f qcow2 -b "$copies/$layer.qcow2" -F qcow2 "$copies/$over.qcow2"
+         over=$layer
+       done
+       "$qemu" convert -O qcow2 "$copies/$tip.qcow2" "$copies.qcow2"
+       "$qemu" check "$copies.qcow2" )
+     ```
+
+     It needs room for what the disk holds, and for those layers besides: look with `df /var/tmp` first. To run it again,
+     first remove what the run before left there, `/var/tmp/<volume_id>`. If it fails again, leave the shell open and
+     escalate.
+  3. Take `/var/tmp/<volume_id>.qcow2` off the machine before the shell ends, and open it elsewhere: steps 3 and 4 of that
+     Fix. The shell need not wait for the owner. They look at the copy there, and step 4 waits until they found in it what
+     they miss.
+  4. The owner recovers the workspace, as for `durability_lost` above. What it starts from is not the disk at any one
+     moment: what was written in the gap is not there, and what was written after it is. So they put back from the copy
+     what they need, or go back to a snapshot from before and put back the rest.
 - **A disk that lacks a commit.** A workspace that is resumed from a suspension with memory, or made from a
   snapshot, goes on over a commit of the disk that it came from. Until this release, the storage collection deleted
   that commit about a day after the snapshot was let go of, where the old disk had been compacted since. The
