@@ -3,7 +3,7 @@ id: job-failing
 title: A control plane job keeps failing, or has not succeeded in two days
 applies_to:
   alerts: [job-runs-failing, job-not-succeeding]
-  jobs: [sessions, expired-data, workspace-trash, workspace-grants, prebuilds, forge-revocations, pull-request-trailers, forwards, stale-workspaces, workspace-resumes, notifications, credential-checks, usage, collect-releases, storage-gc, mark-ended-boot-keys, bill]
+  jobs: [sessions, expired-data, workspace-trash, workspace-grants, prebuilds, forge-revocations, pull-request-trailers, forwards, stale-workspaces, workspace-resumes, notifications, credential-checks, usage, collect-releases, storage-gc, mark-ended-boot-keys, audit-export, bill]
   events: []
   dashboards: [fleet]
 severity: warning
@@ -135,6 +135,20 @@ below says what. Nothing breaks at once, but it piles up.
   Check the object store's permissions. Where it goes on naming the same runner though the bucket
   answers, the bucket never heard of that runner's boot: restart its machine, which stops what runs
   on it, and the runner joins again by a boot that the bucket knows.
+- **`audit-export`**: copies each entry of the audit log, within a minute, to the installation's
+  collector and to its logs bucket, where an object lock keeps it. While it fails, new entries are only
+  in the database; none is missed once it runs again. The error says which of the two failed, and the
+  other goes on. Check that the collector answers, and the permissions on the logs bucket.
+  The bucket's objects are `audit/<chain>/<first>-<last>-<hash>.jsonl`, by the places of their first and
+  last entry, so their names in order are the log in order. The hash is the last entry's. After a restore
+  of the database, or in a bucket that another installation had, more than one object can hold the same
+  places: each line's `link` names the hash of the line before as `prev_hash`, which tells one log from
+  the other.
+  An error that says "another object is at audit/", with a name, is of an object that no log writes: the
+  hash in its name is of these entries, and what it holds is not. Somebody else put it there. Keep a
+  copy, and read it before you do anything else. The job goes on once another entry is written, which
+  gives them another name. Where 500 or more wait it does not: `aws s3api delete-object`
+  with no version frees the name, and the object lock keeps what was there.
 - **`bill`**: reads what the cloud bills the installation, a few times a day. While it fails,
   [Admin → Costs](/admin/costs) shows the last reading. Check the control plane's permission to
   read the bill and the installation's `bill_scope`.
