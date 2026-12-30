@@ -20,10 +20,12 @@ requests for the rate limit in 10 minutes, for one kind of limit
 - `auth`: the login calls, which have their own lower limit and are counted per address, whoever
   makes them.
 - `api`: every other call. A person who is logged in has a budget of their own, shared by all their
-  sessions and API keys. A request nobody is logged in for (none, a credential refused, a runner's or
-  the proxy's) is counted against its address.
+  sessions and API keys. Each runner and the proxy have one too. A request nobody is logged in for
+  (with no credential, or with one refused) is counted against its address.
 
-The client refused gets `RESOURCE_EXHAUSTED`: "Rate limit exceeded. Please wait before retrying."
+The client refused gets `RESOURCE_EXHAUSTED`, or 429 from a route that is not a call (`/mcp`, the
+dashboards under `/monitoring/`): "too many requests in too short a time; ask again in a second", or
+in as many seconds as the limit takes to let one more through.
 
 ## Impact
 
@@ -45,8 +47,10 @@ hammering the API, and the limit is doing its job. Both want a look.
    ```
 
 3. A `user_id` in the lines means one person's own budget ran out: who is that, and is the
-   method one that one of their tools calls in a loop? No `user_id` means an address's budget:
-   is it one you know (a CI runner, the installation's own proxy)?
+   method one that one of their tools calls in a loop? A `caller` is the budget: a runner's
+   (`runner:`), the proxy's (`proxy:`), or that of the address a visitor of a workspace's port is at
+   (`address:`). Neither means the budget of the address in `client_ip`: is it one you know (a CI
+   runner)?
    An IPv6 address counts as its /64, so several addresses in the log can be one budget.
 4. The limits in force are on [Admin → Security](/admin/security), *Rate limits and sessions*.
 
@@ -59,7 +63,8 @@ hammering the API, and the limit is doing its job. Both want a look.
   spends the same budget, so a tool that loops refuses that person's other work too.
 - **Refusals of callers who are not logged in all show one address**: the control plane is not
   seeing the caller's real address, and they share one budget. People who are logged in spend a budget
-  of their own, and are refused too while the budget of the address they come from is spent.
+  of their own. The address's refuses them only where it is spent and the control plane has not read
+  that session or key in the last hour: after a restart of it, or as they come back.
   - *The proxy's*: the control plane takes `X-Forwarded-For` only from a trusted proxy (loopback
     always, and whatever [Admin → Security](/admin/security) lists as *Trusted proxies*); add the
     proxy. A proxy must overwrite or append `X-Forwarded-For`: its rightmost entry is the one read,
