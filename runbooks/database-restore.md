@@ -251,17 +251,27 @@ may have.
     the bucket back the object that it had there, or, where nobody needs that volume,
     `spin admin storage remove <volume_id>`.
 
-  Then it puts each workspace on the last disk that it ran on, stopped, once the runners of both disks have said what they
-  have. Its history says so, and its owner starts it. **These wait for a person**, for nothing says which disk is the last:
-  - One whose disk of before is on a runner that is away, or that left the installation since. Only that runner can say
-    that it has nothing more of it. Where the autoscaler changed machines since that point, that can be most of those that
-    were started since.
+  Then it puts each workspace on the last disk that it ran on, stopped. Its history says so, and its owner starts it. It waits
+  first for the runner of every other disk that the workspace had since that point, and of the one that the restored database
+  names, to say that it has nothing more of it. The last disk itself is not waited for where its runner is known and away: the
+  workspace is put on it, and starts once that runner is back. **These wait for a person**, for nothing says which disk is the
+  last:
+  - One with a disk of before the last on a runner that is away, or that left the installation since. Only that runner can
+    say that it has nothing more of it. Where the autoscaler changed machines since that point, that can be most of those
+    that were started since.
   - One whose newest disk is on a runner that joined since that point, until that runner has joined again. See *Have to join
     again*, below.
   - One with nothing published of its newest disk. It was started so shortly before that nothing of it was uploaded, or a
     restore of a snapshot was not followed by a start: both look the same.
   - One with two disks that were made within minutes of each other, one whose earlier disk was written to after the last
-    one was made from it, and one whose project was moved to another team since that point.
+    one was made, and one whose project was moved to another team since that point.
+  - One whose runner of before has a machine of it up, and does not say on which disk.
+  - One that was suspended at that point and whose owner chose the disk of before already, after an earlier restore, until
+    the runner of that disk is back.
+  - One with a disk that cannot be recorded. [Admin → Jobs](/admin/jobs?job=put-back-disks) names each such disk and its
+    workspace, and says why: most often its key is of another key service than the installation has now. Give the installation
+    that key service again, and the disk is recorded within a minute. Or have the owner choose another disk, which gives up
+    what is on this one. No other workspace waits for it.
 
   Its page says that it is not known which disk it goes on from, and nothing starts it. `spin admin health` says how many
   wait. Have a runner that is only away come back first: most of them are then settled by themselves. For the others, ask
@@ -275,12 +285,22 @@ may have.
   The first changes nothing, and lists the disks with when each was made, by whom, from which snapshot, when it was published
   last, and what its runner has that is not published. The page's Recover shows the same. **What was written to any
   other disk is given up**, and stays in no workspace. The newest that was published after the others is nearly always the
-  one. Where its project was moved, have it moved again as it was: the workspace is then settled by itself. Or choose for
-  the owner, who is not told of a disk that another team had:
-  `spin admin workspace recover <workspace-id> --reason "<why>"`.
+  one. Whoever chooses the disk that the workspace was suspended with has it start from what is on that disk, once its runner
+  is back. The memory that it was suspended with is kept only where that runner says that nothing was written since.
+
+  Where its project was moved, the owner cannot choose, and is not told of the disk that the other team had. An administrator
+  is, and of which team that is: `spin admin workspace recover <workspace-id> --reason "<why>"`. Nobody can give a workspace a
+  disk of another team, an administrator neither. Have the project moved there again
+  (`spin project move <project> --team <team>`), and the workspace is then settled by itself, or its owner asked. To give up
+  what the other team's disk has instead, choose the other one for the owner, with `--from <disk> --accept-data-loss`.
+
+  **The database can be restored again**, to an earlier or to a later moment. What was chosen before is kept in the bucket: a
+  workspace goes on from the disk that was chosen, also where the database names another by then, and its owner is asked again
+  only of disks that it was given since.
 
   **An earlier release does none of that**: a start there goes on from the disk of before, and what was written since is
-  given up. Before step 2, see that `spin workspace recover --help` names `--from`. If it does not, update first.
+  given up. Before step 2, see on the control plane's machine that `spin-controlplane serve --help` names `put-back-disks`. If
+  it does not, update the control plane first. That your own `spin` is new says nothing of it.
 
   **A workspace that was suspended at that point**, and was started since on the disk that it had, is suspended there again.
   Started now, it goes on from that disk with what was written since: its runner says that it ran. What it was suspended
