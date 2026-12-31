@@ -264,7 +264,7 @@ may have.
   - One with nothing published of its newest disk. It was started so shortly before that nothing of it was uploaded, or a
     restore of a snapshot was not followed by a start: both look the same.
   - One with two disks that were made within minutes of each other, one whose earlier disk was written to after the last
-    one was made, and one whose project was moved to another team since that point.
+    one was made, and one that was given a disk while its project was another team's.
   - One whose runner of before has a machine of it up, and does not say on which disk.
   - One that was suspended at that point and whose owner chose the disk of before already, after an earlier restore, until
     the runner of that disk is back.
@@ -272,15 +272,20 @@ may have.
     workspace, and says why: most often its key is of another key service than the installation has now. Give the installation
     that key service again, and the disk is recorded within a minute. Or have the owner choose another disk, which gives up
     what is on this one. No other workspace waits for it.
-  - One whose project was moved, since that point, to a team that was made since that point too. The restored database does
-    not have that team, so the disk cannot be recorded, and [Admin → Jobs](/admin/jobs?job=put-back-disks) names both. A team
-    that is made again under the same name is another one, and no command gives the disk to a workspace. The way to have it
-    back is to restore the database again, to a moment after that team was made, which gives up what the database took in
-    since this restore. Decide that before the owner chooses another disk: the choice is kept in the bucket, and a later
-    restore goes by it. The disk stays in the bucket meanwhile, and after the choice until somebody removes it.
+  - One with a disk of a team that the database does not have, as its project was moved to a team that was made since that
+    point too, or that was deleted since. The disk cannot be recorded, and [Admin → Jobs](/admin/jobs?job=put-back-disks)
+    names both. A team that is made again under the same name is another one, and no command gives the disk to a workspace.
+    Where the team was made since that point, the way to have the disk back is to restore the database again, to a moment
+    after the team was made, which gives up what the database took in since this restore. Decide that before the owner
+    chooses another disk: the choice is kept in the bucket, and a later restore goes by it. Where the team was deleted,
+    nothing brings the disk back, and the owner chooses another. The disk stays in the bucket meanwhile, and after the choice
+    until somebody removes it.
   - One with a disk whose descriptor in the bucket does not read any more. [Admin → Jobs](/admin/jobs?job=put-back-disks)
     names that disk. Give the bucket back the object that it had there, and the workspace goes on within a minute. Or have the
     owner choose another disk.
+
+  A workspace whose project was moved since that point, and that was given no disk there, waits for nobody: the restore
+  undoes the move, and the workspace goes on in the team of before, on the disk that it had. Move its project again.
 
   Its page says that it is not known which disk it goes on from, and nothing starts it. `spin admin health` says how many
   wait. Have a runner that is only away come back first: most of them are then settled by themselves. For the others, ask
@@ -295,11 +300,12 @@ may have.
   last, and what its runner has that is not published. The page's Recover shows the same. **What was written to any
   other disk is given up**, and stays in no workspace. The newest that was published after the others is nearly always the
   one. Whoever chooses the disk that the workspace was suspended with has it start from what is on that disk, once its runner
-  is back. The memory that it was suspended with is kept only where that runner says that nothing was written since.
+  is back. The memory that it was suspended with is kept only where that runner says that nothing was written since. Where the
+  list says of every disk why it cannot be chosen, the workspace waits until one of those reasons is gone.
 
-  Where its project was moved, the owner cannot choose, and is not told of the disk that the other team had. An administrator
-  is, and of which team that is: `spin admin workspace recover <workspace-id> --reason "<why>"`. Nobody can give a workspace a
-  disk of another team, an administrator neither. Have the project moved there again
+  Where it was given a disk while its project was another team's, the owner cannot choose, and is told only that. An administrator
+  sees that disk, and which team that is: `spin admin workspace recover <workspace-id> --reason "<why>"`. Nobody can give a
+  workspace a disk of another team, an administrator neither. Have the project moved there again
   (`spin project move <project> --team <team>`), and the workspace is then settled by itself, or its owner asked. To give up
   what the other team's disk has instead, choose the other one for the owner, with `--from <disk> --accept-data-loss`.
 
