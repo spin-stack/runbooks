@@ -297,11 +297,13 @@ may have.
   ```
 
   The first changes nothing, and lists the disks with when each was made, by whom, from which snapshot, when it was published
-  last, and what its runner has that is not published. The page's Recover shows the same. **What was written to any
-  other disk is given up**, and stays in no workspace. The newest that was published after the others is nearly always the
-  one. Whoever chooses the disk that the workspace was suspended with has it start from what is on that disk, once its runner
-  is back. The memory that it was suspended with is kept only where that runner says that nothing was written since. Where the
-  list says of every disk why it cannot be chosen, the workspace waits until one of those reasons is gone.
+  last, and what its runner has that is not published. The page's Recover shows the same. **What was written to any other
+  disk is given up**, and stays in no workspace. Where the runner of such a disk is not connected, the disk is taken off it
+  at once, and what it had not published is lost. A start waits 90 seconds then, as that runner may still have the workspace
+  up. The newest that was published after the others is nearly always the one. Whoever chooses the disk that the workspace
+  was suspended with has it start from what is on that disk, once its runner is back. The memory that it was suspended with
+  is kept only where that runner says that nothing was written since. Where the list says of every disk why it cannot be
+  chosen, the workspace waits until one of those reasons is gone.
 
   Where it was given a disk while its project was another team's, the owner cannot choose, and is told only that. An administrator
   sees that disk, and which team that is: `spin admin workspace recover <workspace-id> --reason "<why>"`. Nobody can give a
