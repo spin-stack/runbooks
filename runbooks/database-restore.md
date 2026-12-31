@@ -242,9 +242,49 @@ may have.
   Where the message says that an administrator can have the runner join again, it joined after that point, and the restored
   database does not have it. See *Have to join again*, below.
 
-  **A workspace that was suspended at that point**, and was started since, is suspended there again. Started now, it goes
-  on from its disk with what was written since: its runner says that it ran. What it was suspended with stays as a snapshot,
-  and its history says why. That takes its runner:
+  **Which disk each workspace goes on from.** A start of a suspended workspace and a restore of a snapshot put it on another
+  disk, and the restored database names the one before. So as the control plane starts, it reads in the bucket which disks
+  were made since that point. Until it has read them, no workspace starts, stops or is deleted, and `spin admin health`
+  says so. That takes minutes. Where it takes longer, [Admin → Jobs](/admin/jobs?job=put-back-disks) says why:
+  - The bucket does not answer: it goes on by itself once it does.
+  - `descriptor: it does not read as this volume's`: nobody can tell whose disk that one is, so none of them starts. Give
+    the bucket back the object that it had there, or, where nobody needs that volume,
+    `spin admin storage remove <volume_id>`.
+
+  Then it puts each workspace on the last disk that it ran on, stopped, once the runners of both disks have said what they
+  have. Its history says so, and its owner starts it. **These wait for a person**, for nothing says which disk is the last:
+  - One whose disk of before is on a runner that is away, or that left the installation since. Only that runner can say
+    that it has nothing more of it. Where the autoscaler changed machines since that point, that can be most of those that
+    were started since.
+  - One whose newest disk is on a runner that joined since that point, until that runner has joined again. See *Have to join
+    again*, below.
+  - One with nothing published of its newest disk. It was started so shortly before that nothing of it was uploaded, or a
+    restore of a snapshot was not followed by a start: both look the same.
+  - One with two disks that were made within minutes of each other, one whose earlier disk was written to after the last
+    one was made from it, and one whose project was moved to another team since that point.
+
+  Its page says that it is not known which disk it goes on from, and nothing starts it. `spin admin health` says how many
+  wait. Have a runner that is only away come back first: most of them are then settled by themselves. For the others, ask
+  each owner to say which disk it is:
+
+  ```
+  spin workspace recover <workspace>
+  spin workspace recover <workspace> --from <disk> --accept-data-loss
+  ```
+
+  The first changes nothing, and lists the disks with when each was made, by whom, from which snapshot, when it was published
+  last, and what its runner has that is not published. The page's Recover shows the same. **What was written to any
+  other disk is given up**, and stays in no workspace. The newest that was published after the others is nearly always the
+  one. Where its project was moved, have it moved again as it was: the workspace is then settled by itself. Or choose for
+  the owner, who is not told of a disk that another team had:
+  `spin admin workspace recover <workspace-id> --reason "<why>"`.
+
+  **An earlier release does none of that**: a start there goes on from the disk of before, and what was written since is
+  given up. Before step 2, see that `spin workspace recover --help` names `--from`. If it does not, update first.
+
+  **A workspace that was suspended at that point**, and was started since on the disk that it had, is suspended there again.
+  Started now, it goes on from that disk with what was written since: its runner says that it ran. What it was suspended
+  with stays as a snapshot, and its history says why. That takes its runner:
   - Before anybody starts a suspended workspace, see that its runner is back. While the runner is away, a start goes back
     to the old memory, on another runner, and **what was written since that point is given up**.
   - A start waits while the runner is connected and has yet to say what it has. That takes a minute. A drain of that
