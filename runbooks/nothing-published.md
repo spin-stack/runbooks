@@ -14,20 +14,21 @@ last_reviewed: 2026-11-09
 ## Symptoms
 
 **A Volume Has Published Nothing For 30 Minutes** fires when, for some volume a host serves, the
-host last published a commit to the object store more than 30 minutes ago
+host has had writes for more than 30 minutes that the object store does not have
 (`max(last_successful_commit_age_seconds) > 1800`), for 10 minutes. The description gives the
-oldest age.
+oldest age. A volume that nobody writes to is not one, however long ago it was published. One whose
+uploads each take that long is, though it publishes.
 
 Nobody sees anything: the workspace runs as usual.
 
 ## Impact
 
-What the workspace wrote since its last commit lives only on its host. If the host is lost now,
+What the workspace wrote and is not published lives only on its host. If the host is lost now,
 that work is lost: this age is the recovery point (RPO). A stop or a move also waits on publishing.
 
 ## Diagnose
 
-1. Find the volume and its host: *RPO: time since each volume last published* on
+1. Find the volume and its host: *RPO: how long each volume has had unpublished writes* on
    [Admin → Metrics](/admin/metrics?dashboard=storage), with *Unpublished bytes* beside it. Then
    `spin admin storage list` says whose volume it is.
 2. One volume or all of a host's?
