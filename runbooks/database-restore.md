@@ -458,6 +458,12 @@ may have.
 
     That says when it was recorded, and how many tokens ended. Where it says nothing of this restore,
     or on an earlier release, no token ended: end each that is open yourself (`spin admin token list`).
+
+    **Look at how many runners each class has against its maximum**, on [Admin → Runners](/admin/runners), half
+    an hour after the control plane started: *3 of up to 2 asked for* is one too many. An administrator may have
+    had one started above the maximum for an update after that point ([runners-not-joining](runners-not-joining.md)).
+    The restored database does not know it, so nobody is asked about that runner. It is paid for until a runner of
+    the class holds nothing for `autoscaling_idle_minutes`, which then goes.
   - **Have to join again**: the runners that booted or joined after that point, and were not revoked.
     Restart the machine from its cloud's console. **What runs on it stops.** Its runner joins again as
     the machine starts; one that was added with a token needs a new token.
