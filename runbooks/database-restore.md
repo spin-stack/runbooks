@@ -272,6 +272,15 @@ may have.
     workspace, and says why: most often its key is of another key service than the installation has now. Give the installation
     that key service again, and the disk is recorded within a minute. Or have the owner choose another disk, which gives up
     what is on this one. No other workspace waits for it.
+  - One whose project was moved, since that point, to a team that was made since that point too. The restored database does
+    not have that team, so the disk cannot be recorded, and [Admin → Jobs](/admin/jobs?job=put-back-disks) names both. A team
+    that is made again under the same name is another one, and no command gives the disk to a workspace. The way to have it
+    back is to restore the database again, to a moment after that team was made, which gives up what the database took in
+    since this restore. Decide that before the owner chooses another disk: the choice is kept in the bucket, and a later
+    restore goes by it. The disk stays in the bucket meanwhile, and after the choice until somebody removes it.
+  - One with a disk whose descriptor in the bucket does not read any more. [Admin → Jobs](/admin/jobs?job=put-back-disks)
+    names that disk. Give the bucket back the object that it had there, and the workspace goes on within a minute. Or have the
+    owner choose another disk.
 
   Its page says that it is not known which disk it goes on from, and nothing starts it. `spin admin health` says how many
   wait. Have a runner that is only away come back first: most of them are then settled by themselves. For the others, ask
