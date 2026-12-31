@@ -25,14 +25,17 @@ with how much work its runner had not published, and `spin workspace start <work
 The runner stopped answering for longer than `rehome_after_seconds`, and what it had not
 published was at or under `rehome_max_unpublished_bytes`, so the control plane moved the
 workspace to another runner on its own, as the installation's settings allow. The owner lost the
-writes that runner had not published (the amount is in the notice). The workspace is stopped on
-its new runner until they start it.
+writes that runner had not published (the amount is in the notice). One that was running starts on
+its new runner by itself, 90 seconds after the move: the old runner may have its guest up until then.
 
 A workspace whose runner went as it resumed there, before it said whether it came up, was taken off
 that runner and put back on the memory it was suspended with, which the notice says. If it did come up
 there, what it did since is lost. One with no memory, which was being restored with a snapshot's, is
 back on the disk it had: where the notice says that disk's runner is gone too, its owner recovers it
 again (`spin workspace recover <workspace>`) before they start it.
+
+Put back on its memory, one that was to run is not started by the move: it waits for a runner that can resume it. That one
+starts it by itself, no sooner than 90 seconds after the move. A stopped one stays stopped.
 
 After the installation's database was restored from a backup, a workspace may be moved back to the runner that was given its
 disk after that backup, which the notice says. It has what that runner has of the disk, and no limit on unpublished work
@@ -52,7 +55,7 @@ Many such notices at once mean a runner, or several, went away.
 
 ## Fix
 
-- The owner starts the workspace: `spin workspace start <workspace>`.
+- The owner starts the workspace where it was stopped: `spin workspace start <workspace>`.
 - Deal with the runner that went: bring it back, or retire it ([lost-runner](lost-runner.md)).
 - If the loss is more than the installation is willing to give up without asking, lower
   `rehome_max_unpublished_bytes` (or unset `rehome_after_seconds` to move nothing on its own)
