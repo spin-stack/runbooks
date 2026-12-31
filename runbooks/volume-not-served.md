@@ -91,15 +91,16 @@ it writes from now on is lost with its host. Each failed restore reads the objec
   - **The store was not read.** On one host alone, it is that host's network or its access to the bucket; on many,
     it is the store. Do not recover the workspace with `--accept-data-loss`: it would give up work that is safe.
     Where the same object arrives damaged each time, the bucket was changed: treat it as `history_unanchored`.
-  - **`no record ties to this commit`.** The store is well and has every commit: this is not *a disk that lacks a
-    commit* (below), which another runner refuses too, and which is `image_missing` with `not found`. The host
+  - **`no record ties to this commit`.** The store is well and has every commit: this is not *a disk that lacks
+    a commit* (below), which another runner refuses too, and which is `image_missing` with `not found`. The host
     keeps a file that it has of one of the volume's layers, and does not put the store's copy in its place, as
     another disk's machine may still write to it. That ends by itself once that machine goes on, or its disk has
-    left the host. If the refusal is still there after 15 minutes, waiting longer does not help: another runner
-    has to take the disk. Recover the workspace as for `durability_lost` below: it starts on another runner that
-    has room, from the last commit the store has. Read the cost first: for a disk that this host never served,
-    there is none. Where the answer is that it went back to the same runner, that one refuses it again: make room
-    on another, or add one, and recover it once more.
+    left the host. A runner whose page has *Disk cleaned* as failing keeps such files until that is mended
+    ([runner-cannot-clean-its-disk](runner-cannot-clean-its-disk.md)). If the refusal is still there after 15
+    minutes, waiting longer does not help: another runner has to take the disk. Recover the workspace as for
+    `durability_lost` below: it starts on another runner that has room, from the last commit the store has. Read
+    the cost first: for a disk that this host never served, there is none. Where the answer is that it went back
+    to the same runner, that one refuses it again: make room on another, or add one, and recover it once more.
   - **`the database names`.** A workspace's disk goes on from the disk that it was made from, and only the database
     says from which commit. One that was made again from the bucket with `controlplane storage rebuild-metadata` does
     not have that, so the host does not open the disk: what is missing would read as zeros. Nothing of it is lost. A
