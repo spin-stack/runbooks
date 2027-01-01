@@ -295,15 +295,34 @@ may have.
 
   **A workspace whose project was moved to another team since that point** is the team's of before again, and the disk that it
   has is that other team's: a workspace goes on from disks of its own team. So nothing starts it, and no snapshot is taken of
-  that disk. One that is suspended, and did not run since, is not held: the bucket or its runner says so. One that runs as the
-  database is put back runs on, and can be stopped. Move each such project there again (`spin project move <project> --team
-  <team>`), and its workspaces go on by themselves, with what was written there. `spin admin workspace recover <workspace-id>
-  --reason "<why>"` says which team that is. Its owner is told to ask you, and not whose the disk is. Where that is not to be,
-  they go back to what their own team had, by the command that the refusal names:
-  `spin workspace restore <workspace> <snapshot-id>`. Where there is no such snapshot, the move is the only way.
+  that disk. One that is suspended, and did not run since, is not held: the bucket or its runner says so. `put-back-disks` stops
+  each that runs once it has read whose its disk is, also where another disk does not read, and the workspace's history says why.
+  Do not wait for that where one runs: `spin workspace quarantine <workspace-id> --reason "<why>"`, a security administrator's
+  command, stops it at once, while any other stop of it and a move of its project are refused until the disks are read. That is
+  **by force**: what its guest had not written to the disk yet is lost. `spin workspace unquarantine <workspace-id>` lets go of it
+  once its project is where it belongs.
 
-  A disk of which the bucket does not say whose it is, as one that an earlier release made, holds nothing: move such projects again
-  before anybody starts their workspaces.
+  Once the disks are read, move each such project there again (`spin project move <project> --team <team>`), and its workspaces
+  go on by themselves, with what was written there. `spin admin workspace recover <workspace-id> --reason "<why>"` says which team
+  that is. Its owner is told to ask you, and not whose the disk is. Where that is not to be:
+  - They go back to what their own team had, by the command that the refusal names:
+    `spin workspace restore <workspace> <snapshot-id>`. After that, no move of the project brings the other disk back to the
+    workspace.
+  - Where there is no such snapshot, `spin workspace restore <workspace>` goes back to what the workspace was created from. **All
+    that its own team had is given up** with it.
+  - Where that recover says that the disk is of a team that this installation does not have, no move brings it back. The team was
+    made since that point, or deleted. With `--accept-data-loss` the recover takes the disk from that team for good, and gives it
+    to the team that the workspace is of now: **its people read from then on all that was written to it**. The audit log says who
+    did it. Where the team was made since that point and is to have its disk back, restore the database again instead, to a
+    moment after the team was made.
+
+  Some disks that an earlier release made do not say whose they are. As soon as the disks are read, move the projects of those that
+  were moved since that point again. Quarantine first, as above, each workspace of theirs whose people are not to start it before
+  that. `put-back-disks` names those disks, each with its workspace, in the control plane's log, a hundred to a line:
+
+  ```
+  journalctl -u spin-controlplane.service --since "1 hour ago" | grep 'does not say whose'
+  ```
 
   The page of each of these says that it waits to be given its disk, and nothing starts it. `spin admin health` says how many
   wait. Have a runner that is only away come back first: most of them are then settled by themselves. For the others, ask
@@ -325,7 +344,7 @@ may have.
 
   Where it was given a disk while its project was another team's, the owner cannot choose, and is told only that. An administrator
   sees that disk, and which team that is: `spin admin workspace recover <workspace-id> --reason "<why>"`. Nobody can give a
-  workspace a disk of another team, an administrator neither. Have the project moved there again
+  workspace a disk of another team that is there, not even an administrator. Have the project moved there again
   (`spin project move <project> --team <team>`), and the workspace is then settled by itself, or its owner asked. To give up
   what the other team's disk has instead, choose the other one for the owner, with `--from <disk> --accept-data-loss`.
 
