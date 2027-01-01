@@ -17,7 +17,7 @@ A workspace is held in quarantine, or should be:
 
 - **The control plane held it.** Its machine's guard refused what it attempted. The supervisor
   reports what was refused, and the first refusal of the guard's stops the workspace by force
-  and holds it. Its owner is told what it attempted and that it is held, and every security
+  and holds it. Its owner is told what was refused, what to do about it and that it is held, and every security
   administrator is told whose it is, what it attempted and how to release it. Its owner
   sees "this workspace is held in quarantine until a security administrator of this installation
   releases it" on every start, move or delete. `spin admin health` counts it until somebody
@@ -48,7 +48,7 @@ The commands below are an administrator's too, and take the workspace's id (not 
 list has it, and it is on the workspace's page address (`/workspaces/<id>`) and on its entries in
 [Admin → Audit](/admin/audit).
 
-What the kernel protection of its machine refused, the last reported first: which part of it refused
+What the kernel protection of its machine refused, what held it first and then the last reported: which part of it refused
 (the guard, or the seal), for what reason and what that is in words, how many times, whom, and
 whether it held the workspace. Only a refusal of the guard's holds it. "last:" before a caller says
 that the times are everybody's and the caller is only the last one. The process is not kept, and the
@@ -80,7 +80,7 @@ spin admin audit --action workspace_quarantined_by_guard --since 0
   spin workspace quarantine <id> --reason "<why>"
   ```
 
-- **Release it** once what was refused is understood (a tool that needed something the
+- **Release it** once what was refused is understood (a program that needed something the
   guard refuses, not an escape):
 
   ```
@@ -102,4 +102,4 @@ Refusals that show an attempt to get past the guard, or a workspace that keeps r
 `quarantine`, are security problems: report them privately through
 https://github.com/spin-stack/spin/security/policy, with the workspace id, the refusals, the
 audit entries and `spin admin versions`. Never paste refusals into a public issue: they can name
-what the agent was after.
+what the program was after.
