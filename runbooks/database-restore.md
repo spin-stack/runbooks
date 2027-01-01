@@ -342,6 +342,13 @@ may have.
   is kept only where that runner says that nothing was written since. Where the list says of every disk why it cannot be
   chosen, the workspace waits until one of those reasons is gone.
 
+  The list says of a disk that the bucket no longer has all of it. Such a disk opens only on a runner that has it. Chosen there,
+  all of it is lost where that runner does not come back. Where no runner has it, it opens nowhere and cannot be chosen. The one that
+  the database names can, to restore one of its snapshots: nothing starts from it before that. Before anybody gives such a disk
+  up, give the bucket back what it lacks: `controlplane storage gc` names each object under `LOST`
+  ([volume-not-served](volume-not-served.md)). Then ask again. What the bucket does not answer within a few seconds, the list
+  says is not known. Ask again then too, before you choose.
+
   Where it was given a disk while its project was another team's, the owner cannot choose, and is told only that. An administrator
   sees that disk, and which team that is: `spin admin workspace recover <workspace-id> --reason "<why>"`. Nobody can give a
   workspace a disk of another team that is there, not even an administrator. Have the project moved there again
