@@ -8,7 +8,7 @@ applies_to:
   dashboards: []
 severity: info
 owner: security
-last_reviewed: 2026-12-25
+last_reviewed: 2027-01-01
 ---
 
 ## Symptoms
@@ -80,7 +80,7 @@ spin admin audit --action workspace_quarantined_by_guard --since 0
   spin workspace quarantine <id> --reason "<why>"
   ```
 
-- **Release it** once what was refused is understood (an agent tool that needed something the
+- **Release it** once what was refused is understood (a tool that needed something the
   guard refuses, not an escape):
 
   ```

@@ -8,14 +8,14 @@ applies_to:
   dashboards: [fleet]
 severity: info
 owner: operator
-last_reviewed: 2026-12-30
+last_reviewed: 2027-01-01
 ---
 
 ## Symptoms
 
 Someone says their workspace cannot reach a host: a connection hangs or is reset, a name does not
 resolve (`REFUSED`), `git` or a package manager fails, or an API that a credential is set for
-answers with an error. Or everything the workspace had open was cut at once. Or the workspace was stopped and held in quarantine after an agent in it
+answers with an error. Or everything the workspace had open was cut at once. Or the workspace was stopped and held in quarantine after a program in it
 tried something its guard refused.
 
 ## Impact
@@ -39,8 +39,9 @@ How the network decides, so the diagnosis makes sense:
 - Where a policy sets a credential for a name, the workspace's Envoy adds it to the request. The
   workspace never holds the credential itself.
 - What one workspace does to its Envoy ends its own connections, and no other workspace's.
-- Inside a sealed workspace, the **guard** refuses an agent's attempts past its bounds; the first
-  refusal stops the workspace and holds it in quarantine.
+- In every workspace, a plain one too, the **guard** refuses any program control of Spinbox's own
+  supervisor, and some calls to the user IDs Spinbox keeps for itself. Its first refusal stops the
+  workspace and holds it in quarantine.
 
 ## Diagnose
 
