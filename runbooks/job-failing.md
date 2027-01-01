@@ -84,7 +84,11 @@ below says what. Nothing breaks at once, but it piles up.
   answered: it retires the old disk and lets go of the suspension once the resume came up, or puts
   the workspace back, stopped, on its old disk and suspension when it did not. While it fails, such
   a workspace keeps its old disk and the snapshot it resumed, or stays failed on its clone with its
-  memory named by nothing a start reads. Check the database.
+  memory named by nothing a start reads. Check the database. An error that says that no runner
+  starts a workspace, `as what may be up of it on a runner that is gone`, holds that workspace alone,
+  and says why. Where it names the object store, check that it answers,
+  and the control plane's permissions on `volumes/<volume-id>/`. The next run, a minute later, tries
+  again, and the workspace can start once it went through.
 - **`notifications`**: sends each person what happened to their workspaces, through the channels
   the installation has. While it fails nobody is told; what is due waits for the next run. Check
   the email settings on [Admin → Integrations](/admin/integrations).
