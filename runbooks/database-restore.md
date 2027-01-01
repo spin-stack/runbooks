@@ -246,6 +246,8 @@ may have.
   disk, and the restored database names the one before. So as the control plane starts, it reads in the bucket which disks
   were made since that point. Until it has read them, no workspace starts, stops or is deleted, and `spin admin health`
   says so. That takes minutes. Where it takes longer, [Admin → Jobs](/admin/jobs?job=put-back-disks) says why:
+  - `whether the database was put back to an earlier moment is not known yet`: see *The control plane does not know whether
+    the database was restored*, below.
   - The bucket does not answer: it goes on by itself once it does.
   - `descriptor: it does not read as this volume's`: nobody can tell whose disk that one is, so none of them starts. Give
     the bucket back the object that it had there, or, where nobody needs that volume,
@@ -498,13 +500,31 @@ may have.
     machine's id (`i-…`) where no runner is registered from it. Its disks go with it. Where the
     installation sizes no fleet, Remove only takes the runner off the list: the machine and its
     disks stay until you end it in its cloud.
-  - All of them are kept, and the reason says that the volumes' store has not answered: nothing
-    was restored that anybody knows of. Make the bucket answer; the list then empties by itself.
-  - All of them are kept, and the reason says that what the bucket has at `control-plane/mark` is not
-    what the control plane writes there. No runner joins with a registration token until it is mended.
-    If the database was put back, say so first (*A database that your cloud runs*, above). Then delete
-    that object from the volumes' bucket: the control plane makes it anew within a minute, and the
-    list empties.
+  - All of them are kept, and the reason says that the volumes' store has not said whether the database was put back
+    (that it has not answered, on an earlier release), or that what the bucket has at `control-plane/mark` is not what the
+    control plane writes there: nothing was restored that anybody knows of. The next part says what to do. The list then
+    empties by itself.
+
+- **The control plane does not know whether the database was restored.** As it starts, it reads that in the volumes'
+  bucket, in the object `control-plane/mark`. Until it has, no workspace starts, stops or is deleted, as it may have been on
+  another disk than the database says. No runner joins with a registration token, and no machine is given back. What runs
+  goes on running. That is so whether or not anything was restored. The bucket answered as the control plane came up, and
+  then did not give that object: it is slow, or it went away since, or it refuses that object alone. `spin admin health` says
+  which of these to look at:
+  - `the volumes' store has not said (the control plane's log says why)`: on its machine,
+    `journalctl -u spin-controlplane.service --since "10 minutes ago"` has the reason beside `Could not mark the database and
+    its store`. The control plane asks again every ten seconds. Where nothing was restored, workspaces start again as soon as
+    it is told. Where something was, go on as after any restore.
+    - The bucket is slow, or does not answer: make it answer.
+    - Access is denied: the bucket answers, and refuses that object. Have the control plane's credential read and write
+      `control-plane/*` and list the bucket (`s3:ListBucket`). Without the second, S3 says of an object that is not there yet
+      that access to it is denied.
+  - `what the volumes' bucket has at control-plane/mark is not what the control plane writes there`: if the database was
+    put back, say so first (*A database that your cloud runs*, above). Then delete that object from the volumes' bucket:
+    the control plane makes it anew within a minute.
+
+  Where the bucket does not answer at all as the control plane starts, it does not come up, and `spin admin health` answers
+  nobody. The same log says why, and it comes up by itself once the bucket answers.
 
 - **Runners after a restore.** What runs on them goes on. The restored database does not know what
   token a runner was given after that point.
