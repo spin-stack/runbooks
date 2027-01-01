@@ -293,10 +293,19 @@ may have.
     names that disk. Give the bucket back the object that it had there, and the workspace goes on within a minute. Or have the
     owner choose another disk.
 
-  A workspace whose project was moved since that point, and that was given no disk there, waits for nobody: the restore
-  undoes the move, and the workspace goes on in the team of before, on the disk that it had. Move its project again.
+  **A workspace whose project was moved to another team since that point** is the team's of before again, and the disk that it
+  has is that other team's: a workspace goes on from disks of its own team. So nothing starts it, and no snapshot is taken of
+  that disk. One that is suspended, and did not run since, is not held: the bucket or its runner says so. One that runs as the
+  database is put back runs on, and can be stopped. Move each such project there again (`spin project move <project> --team
+  <team>`), and its workspaces go on by themselves, with what was written there. `spin admin workspace recover <workspace-id>
+  --reason "<why>"` says which team that is. Its owner is told to ask you, and not whose the disk is. Where that is not to be,
+  they go back to what their own team had, by the command that the refusal names:
+  `spin workspace restore <workspace> <snapshot-id>`. Where there is no such snapshot, the move is the only way.
 
-  Its page says that it is not known which disk it goes on from, and nothing starts it. `spin admin health` says how many
+  A disk of which the bucket does not say whose it is, as one that an earlier release made, holds nothing: move such projects again
+  before anybody starts their workspaces.
+
+  The page of each of these says that it waits to be given its disk, and nothing starts it. `spin admin health` says how many
   wait. Have a runner that is only away come back first: most of them are then settled by themselves. For the others, ask
   each owner to say which disk it is:
 
@@ -346,9 +355,9 @@ may have.
     says that this is not known, have that runner come back first. A start does not ask, and resumes the old memory.
   - Where the bucket was put back too, it has the memory of then again, and that says nothing of what came after. Have that
     runner come back before anybody starts or recovers the workspace: what it wrote since is there alone.
-  - Where a start or a recover says that its disk was another team's since, have the project moved there again, as above. To
-    give up what is on that disk instead, and go back to what it was suspended with, the refusal names the command:
-    `spin workspace restore <workspace> <snapshot-id>`. Start it then. Its memory is gone, so the restore is without it.
+  - Where a start or a recover says that it was another team's since, which has its disk, have the project moved there again, as
+    above. What the refusal has its owner restore instead is what it was suspended with. Its memory is gone, so the restore is
+    without it.
   - `the memory that this workspace was suspended with is being deleted, and the object store still has it`: its owner deleted
     that snapshot, and the bucket refuses the delete. See why it does. Until then `spin workspace start --from-disk <workspace>`
     starts it, from the disk that it was suspended with.
