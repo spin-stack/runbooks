@@ -249,7 +249,13 @@ may have.
   - The bucket does not answer: it goes on by itself once it does.
   - `descriptor: it does not read as this volume's`: nobody can tell whose disk that one is, so none of them starts. Give
     the bucket back the object that it had there, or, where nobody needs that volume,
-    `spin admin storage remove <volume_id>`.
+    `spin admin storage remove <volume_id>`. It may be the newest disk of a workspace, which then goes on from an older one:
+    the storage list says so of it until the disks are read.
+
+  A run of that job also names each disk that a workspace is on and whose descriptor does not read. That holds up nothing, and
+  the workspace goes on from that disk. After an earlier restore it may have gone on from another one, which only that
+  descriptor said: before it is started, see in `spin admin storage list` whether the bucket has a newer disk of it. The list
+  says `with no readable descriptor` of such a disk for as long as that is so.
 
   Then it puts each workspace on the last disk that it ran on, stopped. Its history says so, and its owner starts it. It waits
   first for the runner of every other disk that the workspace had since that point, and of the one that the restored database
@@ -271,7 +277,8 @@ may have.
   - One with a disk that cannot be recorded. [Admin → Jobs](/admin/jobs?job=put-back-disks) names each such disk and its
     workspace, and says why: most often its key is of another key service than the installation has now. Give the installation
     that key service again, and the disk is recorded within a minute. Or have the owner choose another disk, which gives up
-    what is on this one. No other workspace waits for it.
+    what is on this one. No other workspace waits for it. The storage page lists such a disk, and that it stays for its
+    workspace.
   - One with a disk of a team that the database does not have, as its project was moved to a team that was made since that
     point too, or that was deleted since. The disk cannot be recorded, and [Admin → Jobs](/admin/jobs?job=put-back-disks)
     names both. A team that is made again under the same name is another one, and no command gives the disk to a workspace.
@@ -322,8 +329,27 @@ may have.
   **A workspace that was suspended at that point**, and was started since on the disk that it had, is suspended there again.
   Started now, it goes on from that disk with what was written since: its runner says that it ran. What it was suspended
   with stays as a snapshot, and its history says why. That takes its runner:
-  - Before anybody starts a suspended workspace, see that its runner is back. While the runner is away, a start goes back
-    to the old memory, on another runner, and **what was written since that point is given up**.
+  - While its runner is away, the bucket may say it: where it has more of that disk than the workspace was suspended with, a
+    start goes on from that, and where it still has the memory, the workspace did not run there, and resumes. In any other
+    case nobody knows, and a start is refused: `its runner, which may have newer writes of its disk, is not connected to say
+    so`. Have that runner come back, and start the workspace then. Where it never will, `spin workspace recover <workspace>`
+    says what that gives up, and with `--accept-data-loss` the workspace starts elsewhere, from what it was suspended with.
+  - A control plane of an earlier release does not refuse it. There, see that the runner is back before anybody starts a
+    suspended workspace: while it is away, a start goes back to the old memory, on another runner, and **what was written
+    since that point is given up**.
+  - A recover goes by the bucket as a start does, whichever comes first. Where the bucket has more of that disk, the workspace
+    goes on from it and resumes no memory, and the question says so before anybody accepts.
+  - The memory proves nothing where the workspace had gone on from its disk before, after an earlier restore, as it is kept for
+    its owner then. What it published since is found all the same. What it had not is on its runner alone: where the recover
+    says that this is not known, have that runner come back first. A start does not ask, and resumes the old memory.
+  - Where the bucket was put back too, it has the memory of then again, and that says nothing of what came after. Have that
+    runner come back before anybody starts or recovers the workspace: what it wrote since is there alone.
+  - Where a start or a recover says that its disk was another team's since, have the project moved there again, as above. To
+    give up what is on that disk instead, and go back to what it was suspended with, the refusal names the command:
+    `spin workspace restore <workspace> <snapshot-id>`. Start it then. Its memory is gone, so the restore is without it.
+  - `the memory that this workspace was suspended with is being deleted, and the object store still has it`: its owner deleted
+    that snapshot, and the bucket refuses the delete. See why it does. Until then `spin workspace start --from-disk <workspace>`
+    starts it, from the disk that it was suspended with.
   - A start waits while the runner is connected and has yet to say what it has. That takes a minute. A drain of that
     runner waits for it too, before it moves the workspace.
   - `its runner refuses its disk, so nobody can say whether it has newer writes there`: nothing waits for a runner that
