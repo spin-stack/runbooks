@@ -433,6 +433,39 @@ may have.
   see that `spin-controlplane serve --help` names `SPIN_CP_DATABASE_PUT_BACK_TO`. If it does not, compare when each runner
   joined with the point. If a runner joined after it, do not restore: note which ones, and escalate.
 
+  **Start the control plane of the release that last ran here**, not an earlier one. The runners refuse what an earlier one
+  asks, and no workspace starts or stops. Where you go back to an earlier release all the same, do this once the database
+  is restored and before its control plane starts. If it was started already, do the same.
+
+  1. Start the restored database alone. Where your cloud runs the database, leave out the last line:
+
+     ```
+     sudo systemctl stop spin-controlplane-watch.service
+     sudo systemctl stop spin-controlplane.service
+     sudo systemctl start spin-postgres.service
+     ```
+
+  2. Read the highest name under `control-plane/terms/` in the volumes' bucket, which is a number of 20 digits:
+
+     ```
+     aws s3 ls "s3://<volumes bucket>/control-plane/terms/" | awk '{print $NF}' | sort | tail -n 1
+     ```
+
+  3. Put it in the place of `<highest>`, or `0` where there is none. Where your cloud runs the database, give it the
+     `UPDATE` by its own client:
+
+     ```
+     sudo /usr/libexec/postgresql18/psql -h /run/spin-postgres -U spin spin -c "UPDATE control_plane_leader
+       SET term = GREATEST(<highest> + 1, (extract(epoch FROM now()) * 1000)::bigint)"
+     ```
+
+     It prints `UPDATE 1`.
+  4. Start the control plane:
+
+     ```
+     sudo systemctl start spin-controlplane.service spin-controlplane-watch.service
+     ```
+
   This procedure puts back the database alone, and **leaves the installation's bucket as it is**. Do not put the bucket
   back to an older day beside it: what was published since is then on the runners alone. They keep it, and say so
   ([disk-only-on-its-runner](disk-only-on-its-runner.md)), but no command puts it back into a workspace. Where the bucket
