@@ -32,8 +32,10 @@ of any disk.
   more of it is sent. Its workspace runs on if it is up, and does not start here again.
 - **The runner's disk fills.** What deleted and moved workspaces had there stays. At 70 % full it is given no new disk,
   and once it is full no workspace on it can write to its own.
-- **A disk that was on this runner before can be refused as it comes back**, with `no record ties to this commit`
-  ([volume-not-served](volume-not-served.md)): files of it are still there. That runbook has another runner take it.
+- **A disk that comes to this runner can be refused**, with `no record ties to this commit`
+  ([volume-not-served](volume-not-served.md)), where the runner has a file of it that only the disk in the way had too, or
+  that a restore left which was cut off. That runbook has another runner take it. A disk that was on this runner before
+  is served again, except one that left it, or was deleted, under an earlier release.
 
 ## Diagnose
 
