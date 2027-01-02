@@ -41,9 +41,8 @@ own, and the owner must recover by hand.
 
 HELD may also say that no other runner is given the disk. The notice then has one of these reasons:
 
-- **The store no longer has the newest writes that the runner published.** The silent runner may have
-  the only whole copy.
-- **Whether the store has those writes could not be told.**
+- **The object store no longer has all of the disk.** The silent runner may have the only whole copy.
+- **Whether the store has the newest writes that the runner published could not be told.**
 - **An earlier release gave the disk to a runner, and the store no longer tells which runner has its
   newest writes.**
 - **The store no longer has what the disk was last moved with, or has it from another release that this
@@ -96,9 +95,9 @@ HELD may also say that no other runner is given the disk. The notice then has on
   `spin workspace recover <workspace> --accept-data-loss`. It takes the disk from the dead runner
   and places it on a live one; then they start it. Afterwards retire the runner
   ([lost-runner](lost-runner.md)).
-- **The runner is gone for good, and the store lost the disk's newest writes, or that could not be
+- **The runner is gone for good, and the object store no longer has all of the disk, or that could not be
   told**: the recover is accepted once the runner is revoked or removed, so the owner decides first.
-  Where the store lost them, the workspace does not start after the recover until the owner restores
+  Where it lacks some of it, the workspace does not start after the recover until the owner restores
   an earlier snapshot of it (`spin workspace restore <workspace> <snapshot-id>`), which gives up what
   was written since. Where it could not be told, they restore one if it does not start.
 - **The runner is gone for good, and the store does not tell which runner has the newest writes, or no
