@@ -3,7 +3,7 @@ id: job-failing
 title: A control plane job keeps failing, or has not succeeded in two days
 applies_to:
   alerts: [job-runs-failing, job-not-succeeding]
-  jobs: [sessions, expired-data, workspace-trash, workspace-grants, prebuilds, forge-revocations, pull-request-trailers, forwards, stale-workspaces, workspace-resumes, notifications, credential-checks, usage, collect-releases, storage-gc, mark-ended-boot-keys, audit-export, bill]
+  jobs: [sessions, expired-data, workspace-trash, workspace-grants, prebuilds, forge-revocations, pull-request-trailers, forwards, stale-workspaces, workspace-resumes, notifications, credential-checks, usage, given-to-workspaces, collect-releases, storage-gc, mark-ended-boot-keys, audit-export, bill]
   events: []
   dashboards: [fleet]
 severity: warning
@@ -99,6 +99,11 @@ below says what. Nothing breaks at once, but it piles up.
   failure.
 - **`usage`**: records what each workspace held of its runner since the last sample, which the
   bill is shared out by. While it fails, that time is counted to nobody. Check the database.
+- **`given-to-workspaces`**: asks the object store each minute whether it still has the base image and
+  each extension that a workspace is given, puts back what it deleted of them, and has what it lost
+  published again. While it fails, what is lost is not published again, and a runner that has no copy
+  of a lost extension, such as a new one, starts no workspace. Check that the object store answers. A
+  run that counts some lost did not fail: *New workspaces* on [Admin → Overview](/admin) says which.
 - **`collect-releases`**: removes extension releases nothing runs and that are not their
   extension's newest. While it fails they stay in the store and are paid for. Check the object
   store; `spin admin storage list` shows what is kept.
