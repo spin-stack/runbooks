@@ -56,7 +56,7 @@ that the times are everybody's and the caller is only the last one. The process 
 times are when the installation was told, not when the attempt was made.
 
 ```
-spin workspace refusals <id>
+spin workspace refusals <id> --details
 ```
 
 Its owner reads the same with that command and on the workspace's page, without whom. The egress its
