@@ -35,10 +35,11 @@ record of what it attempted stays.
 
 Which workspaces their guard had held, those still held first: whose each is, what it attempted
 and how many times, its id, and the command that releases it. The same list is on
-[Admin → Network](/admin/network), under "Refused by kernel protection".
+[Administration → Kernel protection](/admin/kernel), under "Refused". A hold is reviewed and released on
+its card there, or by the commands below.
 
 ```
-spin admin refusals list --held --by workspace
+spin admin kernel refusals list --held --by workspace
 ```
 
 A count there is of whole boots of the workspace, and never of a period: `--since 24h` keeps what
