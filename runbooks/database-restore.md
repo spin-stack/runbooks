@@ -8,7 +8,7 @@ applies_to:
   dashboards: [spin-db-performance]
 severity: info
 owner: operator
-last_reviewed: 2026-12-29
+last_reviewed: 2027-01-01
 ---
 
 ## Symptoms
@@ -299,8 +299,8 @@ may have.
   each that runs once it has read whose its disk is, also where another disk does not read, and the workspace's history says why.
   Do not wait for that where one runs: `spin workspace quarantine <workspace-id> --reason "<why>"`, a security administrator's
   command, stops it at once, while any other stop of it and a move of its project are refused until the disks are read. That is
-  **by force**: what its guest had not written to the disk yet is lost. `spin workspace unquarantine <workspace-id>` lets go of it
-  once its project is where it belongs.
+  **by force**: what its guest had not written to the disk yet is lost. `spin workspace unquarantine <workspace-id> --reason "<why>"`
+  lets go of it once its project is where it belongs.
 
   Once the disks are read, move each such project there again (`spin project move <project> --team <team>`), and its workspaces
   go on by themselves, with what was written there. `spin admin workspace recover <workspace-id> --reason "<why>"` says which team

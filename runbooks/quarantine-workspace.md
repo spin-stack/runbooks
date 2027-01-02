@@ -65,7 +65,8 @@ lists it.
 [Admin → Audit](/admin/audit) shows `workspace_quarantined_by_guard` for a hold the control plane
 made, by nobody, with each reason and how many times, as the workspace's guest reported it.
 `workspace_quarantined` and `workspace_unquarantined` are an administrator's, with who and the
-reason. Every hold the control plane ever made:
+reason, which the workspace's history has too, for its owner to read. Every hold the control plane
+ever made:
 
 ```
 spin admin audit --action workspace_quarantined_by_guard --since 0
@@ -74,17 +75,18 @@ spin admin audit --action workspace_quarantined_by_guard --since 0
 ## Fix
 
 - **Hold a workspace.** A running one is stopped first, forced, and held once its runner says it
-  stopped. The reason is kept on the audit entry:
+  stopped. The audit entry keeps the reason with your name, and the workspace's owner reads it:
 
   ```
   spin workspace quarantine <id> --reason "<why>"
   ```
 
 - **Release it** once what was refused is understood (a program that needed something the
-  guard refuses, not an escape):
+  guard refuses, not an escape). Say why: a release without a reason is refused, and the audit
+  entry keeps it with your name, and the workspace's owner reads it:
 
   ```
-  spin workspace unquarantine <id>
+  spin workspace unquarantine <id> --reason "<why>"
   ```
 
   It goes back to stopped, with its disk as it was. A quarantine whose stop ended failed is
@@ -94,7 +96,8 @@ spin admin audit --action workspace_quarantined_by_guard --since 0
 ## Verify
 
 `spin workspace refusals <id>` still answers (the record stays). After a release the owner can
-start the workspace; the audit has the `workspace_unquarantined` entry.
+start the workspace; the audit has the `workspace_unquarantined` entry, with who released it and
+why.
 
 ## Escalate
 
