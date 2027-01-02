@@ -81,6 +81,7 @@ and that page does not keeps nothing** (step 2).
    | ... no version of ... measures ... | **Nothing needs to have been restored.** The history goes through something that was replaced, which the bucket drops after about a month. |
    | ... does not say which commit it is over | An earlier release moved the disk, and did not record what it went on from. The next time that the disk moves, this ends by itself if nothing is missing. |
    | its runner has no record of what it published of it ... | The record on this runner is lost or damaged, or names nothing that was published, and the bucket does not know that the runner had the disk. The bucket was restored to a day before that. Or, with nothing restored, the runner was away for longer than the month that the bucket keeps this. |
+   | its runner has no record of what it published of it, nor of the grant that it had it at ... | Both files in which this runner notes that are damaged or gone. **Nothing needs to have been restored**, and it says nothing of the bucket: look at the runner's own disk first ([runner-cannot-clean-its-disk](runner-cannot-clean-its-disk.md)). If the runner can read one of them again, this ends by itself. |
 
    Was neither the bucket nor the database restored since this runner had the disk? Then the bucket has all that the
    runner published, and only what it had not published is here alone. Ask whoever has the workspace if something is
