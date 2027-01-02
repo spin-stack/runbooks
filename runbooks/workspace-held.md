@@ -18,7 +18,7 @@ The owner is emailed (on by default) and sees on their notifications page
 
 > Workspace `<workspace>` is waiting for you: its runner stopped answering
 
-with what moving it would give up and the command:
+with what moving it would give up and the command, which says it as it is now and prints the one that accepts it:
 
 ```
 spin workspace recover <workspace> --accept-data-loss
@@ -92,7 +92,7 @@ HELD may also say that no other runner is given the disk. The notice then has on
 - **The runner can be brought back** (a reboot, a network fault): bring it back. The workspace runs
   on it again with nothing lost. Nobody needs to recover anything.
 - **The runner is gone for good**: tell the owner. The owner recovers it with
-  `spin workspace recover <workspace> --accept-data-loss`. It takes the disk from the dead runner
+  `spin workspace recover <workspace>`, and then the command that it prints. That takes the disk from the dead runner
   and places it on a live one; then they start it. Afterwards retire the runner
   ([lost-runner](lost-runner.md)).
 - **The runner is gone for good, and the object store no longer has all of the disk, or that could not be
@@ -109,12 +109,13 @@ HELD may also say that no other runner is given the disk. The notice then has on
   refused, whether the runner comes back or not, and nothing was deleted. The release that signed the
   disk still opens it. Meanwhile the owner makes a new workspace to work in.
 - **The owner cannot recover it, and you recover it for them**: run it first without
-  `--accept-data-loss` to see the work that is given up; nothing changes until you pass it.
+  `--accept-data-loss` to see the work that is given up, and then the command that it prints, which names
+  that. Nothing changes until you run that one. Where more would go by then, it fails, and says what.
   `--reason` is required:
 
   ```
   spin admin workspace recover <workspace-id> --reason "<why>"
-  spin admin workspace recover <workspace-id> --reason "<why>" --accept-data-loss
+  spin admin workspace recover <workspace-id> --reason "<why>" --accept-data-loss --gives-up <what it names>
   ```
 
   It is audited, and written to the workspace's history with your reason, which its owner sees

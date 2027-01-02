@@ -45,10 +45,11 @@ gone: [host-not-reporting](host-not-reporting.md).
 ## Fix
 
 1. **Workspaces whose disk is only on it**: their owners recover them, giving up what the runner
-   had not published ([workspace-held](workspace-held.md)):
+   had not published ([workspace-held](workspace-held.md)). The first command says what that is, and prints the second:
 
    ```
-   spin workspace recover <workspace> --accept-data-loss
+   spin workspace recover <workspace>
+   spin workspace recover <workspace> --accept-data-loss --gives-up <what it names>
    ```
 
 2. **An autoscaling group's machine**: give it back, or forget it now instead of waiting
