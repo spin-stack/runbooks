@@ -8,7 +8,7 @@ applies_to:
   dashboards: []
 severity: critical
 owner: security
-last_reviewed: 2026-12-26
+last_reviewed: 2027-01-01
 ---
 
 ## Symptoms
@@ -22,7 +22,8 @@ it. When an answer that held no longer does:
 - Operators and security administrators get one mail for the round, which counts the workspaces
   and names the first ten.
 - `spin admin health` and [Admin](/admin) read the attestations as degraded while any is not
-  proved.
+  proved. Admin says why, with the workspaces under each reason, 20 of them at most and the longest
+  first. `spin admin health` says how many there are, and names the longest.
 - **Most Workspaces Do Not Prove Their Kernel** fires when that is more than half of those asked,
   for two rounds.
 
