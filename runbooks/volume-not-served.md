@@ -123,7 +123,10 @@ it writes from now on is lost with its host. Each failed restore reads the objec
        was made from once that has a name again, and reads old data where the workspace had written zeros.
     2. Put back the newest backup of the database that has the disk or what it was made from
        ([database-restore](database-restore.md)).
-    3. Run `controlplane storage rebuild-metadata` again. It names each volume that is still so.
+    3. Run `controlplane storage rebuild-metadata` again. It names each volume that is still so. Until its base has a name,
+       `controlplane storage attach-volume --host <runner> <volume>` refuses it on every runner, and names each that may
+       have the whole disk. Attach it with `--accept-data-loss` to the one of those that `spin admin storage list` says has
+       it: that gives up nothing. Attached to another, the runner that has it lets go of it.
     4. Move each workspace whose runner says `its layers are not merged into one` of the disk to another runner, once
        what that disk was made from has its name again. An earlier release opened it empty, and its runner never merges
        it: near 256 layers, one for each upload, nothing more of it goes to the bucket. The next runner has what the
