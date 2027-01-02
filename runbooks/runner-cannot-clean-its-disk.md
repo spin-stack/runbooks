@@ -86,14 +86,14 @@ Then, by the reason that the line gives:
 
     ```
     spin workspace recover <workspace>
-    spin workspace recover <workspace> --accept-data-loss
+    spin workspace recover <workspace> --accept-data-loss --gives-up <what it names>
     ```
 
     An administrator does it for them, in the same two steps:
 
     ```
     spin admin workspace recover <workspace-id> --reason "<why>"
-    spin admin workspace recover <workspace-id> --reason "<why>" --accept-data-loss
+    spin admin workspace recover <workspace-id> --reason "<why>" --accept-data-loss --gives-up <what it names>
     ```
 
     Once another runner has the disk, this one deletes what it has of it, and cleans its disk within some minutes. If the

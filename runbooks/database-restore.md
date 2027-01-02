@@ -311,9 +311,9 @@ may have.
   - Where there is no such snapshot, `spin workspace restore <workspace>` goes back to what the workspace was created from. **All
     that its own team had is given up** with it.
   - Where that recover says that the disk is of a team that this installation does not have, no move brings it back. The team was
-    made since that point, or deleted. With `--accept-data-loss` the recover takes the disk from that team for good, and gives it
-    to the team that the workspace is of now: **its people read from then on all that was written to it**. The audit log says who
-    did it. Where the team was made since that point and is to have its disk back, restore the database again instead, to a
+    made since that point, or deleted. With `--accept-data-loss --gives-up team` the recover takes the disk from that team for
+    good, and gives it to the team that the workspace is of now: **its people read from then on all that was written to it**. The
+    audit log says who did it. Where the team was made since that point and is to have its disk back, restore the database again instead, to a
     moment after the team was made.
 
   Some disks that an earlier release made do not say whose they are. As soon as the disks are read, move the projects of those that
@@ -330,7 +330,7 @@ may have.
 
   ```
   spin workspace recover <workspace>
-  spin workspace recover <workspace> --from <disk> --accept-data-loss
+  spin workspace recover <workspace> --from <disk> --accept-data-loss --gives-up <what it names>
   ```
 
   The first changes nothing, and lists the disks with when each was made, by whom, from which snapshot, when it was published

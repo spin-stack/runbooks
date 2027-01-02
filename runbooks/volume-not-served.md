@@ -134,7 +134,7 @@ it writes from now on is lost with its host. Each failed restore reads the objec
 
   ```
   spin workspace recover <workspace>
-  spin workspace recover <workspace> --accept-data-loss
+  spin workspace recover <workspace> --accept-data-loss --gives-up <what it names>
   ```
 
   A refused volume counts as stopped, so recover does not wait for the host. The workspace
